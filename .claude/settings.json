@@ -15,21 +15,6 @@
           }
         ]
       }
-    ],
-    "Notification": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "notify-send-cross \"✹ Claude Code\" \"ユーザーの介入を求めています\""
-          },
-          {
-            "type": "command",
-            "command": "notification-sound"
-          }
-        ]
-      }
     ]
   },
   "statusLine": {
