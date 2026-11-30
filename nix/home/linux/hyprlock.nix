@@ -1,7 +1,6 @@
 { lib, pkgs, lockWallpaper, ... }:
 let
   font = "Noto Sans CJK JP";
-  iconFont = "PlemolJP Console NF";
 
   shadow = {
     shadow_passes = 2;
@@ -16,31 +15,8 @@ let
     valign = "center";
   } // shadow // attrs;
 
-  # 右上のバッテリー残量と Wi-Fi の接続状態
-  status = pkgs.writeShellScript "hyprlock-status" ''
-    bat=/sys/class/power_supply/BAT0
-    cap=$(cat "$bat/capacity")
-    if [ "$(cat "$bat/status")" = Charging ]; then
-      icon='\U000f0084'
-    else
-      # 󰁺 (10%) から 󰂂 (90%) まで連番、100% は 󰁹
-      level=$(( cap / 10 ))
-      if [ "$level" -ge 10 ]; then
-        icon='\U000f0079'
-      else
-        icon=$(printf '\\U000f%04x' $(( 0x0079 + (level > 0 ? level : 1) )))
-      fi
-    fi
-
-    if ${lib.getExe' pkgs.networkmanager "nmcli"} -t -f TYPE,STATE dev | grep -q '^wifi:connected$'; then
-      wifi='\U000f05a9'
-    else
-      wifi='\U000f05aa'
-    fi
-
-    # Console 版のアイコンは半角幅で右にはみ出して切れるので、末尾に NBSP を足して描画幅を確保
-    printf "%s%%  $icon    $wifi " "$cap"
-  '';
+  # swayidle 経由で起動すると PATH に coreutils が含まれないため、絶対パスで呼ぶ
+  date = lib.getExe' pkgs.coreutils "date";
 in
 {
   programs.hyprlock = {
@@ -68,7 +44,7 @@ in
       label = [
         # 日付と時計
         (text {
-          text = ''cmd[update:60000] date '+%-m月%-d日 %A' '';
+          text = ''cmd[update:60000] ${date} '+%-m月%-d日 %A' '';
           font_size = 22;
           position = "0, 39%";
         })
@@ -99,15 +75,6 @@ in
           color = "rgba(ffffffdd)";
           font_size = 12;
           position = "0, -43%";
-        })
-
-        (text {
-          text = "cmd[update:5000] ${status}";
-          font_family = iconFont;
-          font_size = 13;
-          position = "-24, -14";
-          halign = "right";
-          valign = "top";
         })
       ];
 
