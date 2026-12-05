@@ -356,11 +356,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796228805,
-        "narHash": "sha256-qjCYk8Fy/MSOdFDPG91SHapDfKfxrR37mFtY0u0eVkQ=",
+        "lastModified": 1796455788,
+        "narHash": "sha256-Mv+aKqpIDz41PGCFiXJxTkURcu/drvUIaYNAIqUWQ94=",
         "owner": "arrow2nd",
         "repo": "rinze",
-        "rev": "2d188e7e5d0651c2143202cd5755b51bb9dce91d",
+        "rev": "f9539c2167db676f0b23e24dd216d4f0be466793",
         "type": "github"
       },
       "original": {
