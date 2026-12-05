@@ -1,6 +1,6 @@
 return {
   init_options = {
-    config = "~/.config/typos/.typos.toml",
+    config = "~/.config/typos/.typos.yml",
     diagnosticSeverity = "Hint",
   },
 }

@@ -2,7 +2,7 @@
 {
   programs.ghostty = {
     enable = true;
-    # macOS では pkgs.ghostty が broken 扱いのためバイナリ配布版を使う
+    # TODO: macOS では pkgs.ghostty が broken 扱いのためバイナリ配布版を使う
     # https://github.com/NixOS/nixpkgs/issues/388984
     package = lib.mkDefault (if pkgs.stdenv.isDarwin then pkgs.ghostty-bin else pkgs.ghostty);
 

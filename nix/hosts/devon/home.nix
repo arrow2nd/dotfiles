@@ -132,14 +132,35 @@
 
   home.packages = with pkgs; [
     firefox
-    # nixpkgs 26.05 の discord は autoPatchelf で本体バイナリを書き換えるため、
+    # TODO: nixpkgs 26.05 の discord は autoPatchelf で本体バイナリを書き換えるため、
     # Krisp の署名チェックに失敗してノイズ抑制が無効になる。
     # 公式バイナリを無加工のまま buildFHSEnv で動かす修正が 26.05 に降りてくるまで unstable から取る。
     # @see https://github.com/NixOS/nixpkgs/pull/544831
-    (import inputs.nixpkgs-unstable {
-      inherit (pkgs.stdenv.hostPlatform) system;
-      config.allowUnfree = true;
-    }).discord
+    (
+      let
+        unstable = import inputs.nixpkgs-unstable {
+          inherit (pkgs.stdenv.hostPlatform) system;
+          config.allowUnfree = true;
+        };
+      in
+      unstable.discord.override {
+        # TODO: Discord 1.0.171 は旧モジュールアップデータを廃止しており、ユーザーデータ配下に
+        # モジュールを配置する従来の方式では discord_desktop_core を読み込めず起動に失敗する。
+        # build_info.json でモジュールの場所を指定する修正が unstable に降りてくるまで同じ変更を当てる。
+        # @see https://github.com/NixOS/nixpkgs/commit/6199c76f81
+        unwrappedDiscord = unstable.discord.unwrappedDiscord.overrideAttrs (old: {
+          nativeBuildInputs = old.nativeBuildInputs ++ [ unstable.jq ];
+          postInstall = ''
+            for app in $out/opt/*/; do
+              jq --arg root "''${app}modules" '. + { disableUpdater: true, localModulesRoot: $root }' \
+                "$app/resources/build_info.json" > build_info.json
+              install -m444 build_info.json "$app/resources/build_info.json"
+            done
+          ''
+          + old.postInstall;
+        });
+      }
+    )
     vlc
     # stable は GStreamer 連携なしでビルドされており、DirectShow での音声や動画の再生に失敗するので full を使う。
     wineWow64Packages.full
@@ -147,7 +168,7 @@
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.cursor-agent
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi
 
-    # AMD Radeon 860M (Krackan) は Chrome の GPU blocklist で SwiftShader に
+    # XXX: AMD Radeon 860M (Krackan) は Chrome の GPU blocklist で SwiftShader に
     # フォールバックされ WebGL が無効化されるため blocklist を無視する。
     # ANGLE は GL バックエンドにする。Vulkan バックエンド (--use-angle=vulkan)
     # にすると WebGL は通るが動画レイヤーの DMA-BUF import が壊れて動画が

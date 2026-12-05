@@ -54,7 +54,7 @@ fzf.setup({
         map("n", lhs, "<CMD>startinsert<CR>")
       end
 
-      -- fzf-lua は生成直後に startinsert するので、最初にターミナルモードへ入った時点で
+      -- XXX: fzf-lua は生成直後に startinsert するので、最初にターミナルモードへ入った時点で
       -- ノーマルモードに戻し、起動時はノーマルモードから始める
       vim.api.nvim_create_autocmd("ModeChanged", {
         pattern = "*:t",

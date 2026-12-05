@@ -1,5 +1,5 @@
 local lsp = require("util.lsp")
--- exepath が返すのは mason の bin 配下のシンボリックリンクで、そこを起点にすると実体に辿り着けない
+-- XXX: exepath が返すのは mason の bin 配下のシンボリックリンクで、そこを起点にすると実体に辿り着けない
 local vue_language_server_path = vim.fn.stdpath("data")
   .. "/mason/packages/vue-language-server/node_modules/@vue/language-server"
 

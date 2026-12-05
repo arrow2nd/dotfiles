@@ -29,7 +29,7 @@
   programs.git.settings = {
     user.signingKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFe940/Cer2W/RU6jigap5y8RNxbAeIouUR3gNr6dF0R";
 
-    # 大きめのリポジトリで push が失敗するのを回避
+    # XXX: 大きめのリポジトリで push が失敗するのを回避
     http.postBuffer = 157286400;
   };
 }

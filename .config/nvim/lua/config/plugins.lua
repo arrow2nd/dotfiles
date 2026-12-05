@@ -70,7 +70,7 @@ return {
     "iamcco/markdown-preview.nvim",
     cmd = { "MarkdownPreview", "MarkdownPreviewStop", "MarkdownPreviewToggle" },
     ft = { "markdown" },
-    -- 上流の lockfile を書き換えると、次回のプラグイン更新を妨げるため保存しない。
+    -- XXX: 上流の lockfile を書き換えると、次回のプラグイン更新を妨げるため保存しない。
     build = "cd app && npm install --no-save --package-lock=false",
   },
   {

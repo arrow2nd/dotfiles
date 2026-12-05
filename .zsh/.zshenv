@@ -52,7 +52,7 @@ if [[ $(uname) == "Darwin" ]]; then
   path=("/opt/homebrew/bin" $path)
   fpath=("$(brew --prefix)/share/zsh/site-functions" $fpath)
 
-  # PATH自体は nix-darwin 管理の /etc/zshenv が設定してくれる（no_global_rcs より先に読まれる）が、
+  # XXX: PATH自体は nix-darwin 管理の /etc/zshenv が設定してくれる（no_global_rcs より先に読まれる）が、
   # ↑の Homebrew prepend で順序が逆転するため、重複コマンドが nix 優先になるよう先頭に戻す
   if [[ -d /run/current-system ]]; then
     path=("/etc/profiles/per-user/$USER/bin" "/run/current-system/sw/bin" $path)

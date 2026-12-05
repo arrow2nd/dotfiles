@@ -7,7 +7,7 @@
 let
   isDarwin = pkgs.stdenv.hostPlatform.isDarwin;
 
-  # Linux 側 (Radeon 860M / Krackan) は ROCm のサポートが不安定なため Vulkan を
+  # XXX: Linux 側 (Radeon 860M / Krackan) は ROCm のサポートが不安定なため Vulkan を
   llamaCpp = pkgs.callPackage ../../pkgs/llama-cpp.nix {
     package = if isDarwin then pkgs.llama-cpp else pkgs.llama-cpp.override { vulkanSupport = true; };
   };

@@ -6,13 +6,6 @@ vim.lsp.config("*", {
   on_init = lsp.on_init,
 })
 
--- LTSのNodeを使うように
-local home_dir = vim.fn.expand("$HOME")
-local node_bin = "/.local/share/mise/installs/node/lts/bin"
-
-vim.g.node_host_prog = home_dir .. node_bin .. "/node"
-vim.cmd("let $PATH = '" .. home_dir .. node_bin .. ":' . $PATH")
-
 require("mason").setup({
   ui = {
     border = "single",
@@ -26,7 +19,7 @@ require("mason").setup({
 
 require("mason-lspconfig").setup({
   automatic_installation = true,
-  -- mason-lspconfig の astro 設定は同梱の TypeScript から tsdk を解決するが、
+  -- XXX: mason-lspconfig の astro 設定は同梱の TypeScript から tsdk を解決するが、
   -- TypeScript 7 には tsserver 用の lib が無いため解決に失敗する。after/lsp/astro.lua を使うので除外する
   automatic_enable = {
     exclude = { "astro" },

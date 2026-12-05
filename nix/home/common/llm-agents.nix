@@ -16,14 +16,14 @@ let
       "$@"
   '';
 
-  # settings.json は Claude Code 自身が書き換えるので、symlink ではなくコピーを初期値として置く
+  # XXX: settings.json は Claude Code 自身が書き換えるので、symlink ではなくコピーを初期値として置く
   syncSettings = ''
     run install -D -m 644 \
       ${claudeRepo}/settings.json \
       ${claudeHome}/settings.json
   '';
 
-  # ディレクトリごと symlink すると終わるのでディレクトリを切ってファイルのリンクを貼る
+  # XXX: ディレクトリごと symlink すると終わるのでディレクトリを切ってファイルのリンクを貼る
   syncStaticDirs = ''
     for subdir in agents commands hooks output-styles rules skills; do
       dst_dir="${claudeHome}/$subdir"

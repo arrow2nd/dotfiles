@@ -15,7 +15,7 @@ let
     valign = "center";
   } // shadow // attrs;
 
-  # swayidle 経由で起動すると PATH に coreutils が含まれないため、絶対パスで呼ぶ
+  # XXX: swayidle 経由で起動すると PATH に coreutils が含まれないため、絶対パスで呼ぶ
   date = lib.getExe' pkgs.coreutils "date";
 in
 {

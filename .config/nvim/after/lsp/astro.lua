@@ -2,7 +2,7 @@ local lsp = require("util.lsp")
 
 local mason_tsdk = vim.fn.stdpath("data") .. "/mason/packages/astro-language-server/node_modules/typescript/lib"
 
--- lspconfig の tsdk 解決は node_modules/typescript しか見ないため、
+-- XXX: lspconfig の tsdk 解決は node_modules/typescript しか見ないため、
 -- typescript を直接依存に持たない pnpm プロジェクトでは解決できず astro-ls の initialize が失敗する
 local function resolve_tsdk(root_dir)
   if not root_dir then

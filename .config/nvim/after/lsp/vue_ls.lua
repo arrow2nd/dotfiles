@@ -1,6 +1,6 @@
 local lsp = require("util.lsp")
 
--- lspconfig の vue_ls は on_init で tsserver へのリクエスト転送ハンドラを登録している。
+-- XXX: lspconfig の vue_ls は on_init で tsserver へのリクエスト転送ハンドラを登録している。
 -- 単純に on_init を差し替えると .vue の TypeScript 機能が丸ごと動かなくなるため、元の実装を呼んでから上書きする
 local function get_lspconfig_on_init()
   -- このファイル自身も同じパターンにマッチするため、after 配下を除外しないと再帰する

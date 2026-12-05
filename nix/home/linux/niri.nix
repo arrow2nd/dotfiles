@@ -2,7 +2,7 @@
 
 let
   niri = lib.getExe config.programs.niri.package;
-  # hyprlock はデーモン化しないため、二重起動を避けるラッパーを介して起動する
+  # XXX: hyprlock はデーモン化しないため、二重起動を避けるラッパーを介して起動する
   lock = pkgs.writeShellScript "lock" ''
     ${lib.getExe' pkgs.procps "pidof"} hyprlock || exec ${lib.getExe config.programs.hyprlock.package}
   '';
@@ -25,7 +25,7 @@ in
   services.swayidle = {
     enable = true;
     timeouts = [
-      # swayidle -w がロック解除まで次のイベントを待たないよう、バックグラウンドで起動する
+      # XXX: swayidle -w がロック解除まで次のイベントを待たないよう、バックグラウンドで起動する
       { timeout = 600; command = "${lock} &"; }
       { timeout = 601; command = "${niri} msg action power-off-monitors"; }
     ];

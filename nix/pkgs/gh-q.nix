@@ -24,35 +24,24 @@
 
 { pkgs }:
 
-let
-  app = pkgs.writeShellApplication {
-    name = "gh-q";
-    runtimeInputs = with pkgs; [ gh fzf ghq ];
-    text = ''
-      DEFAULT_USER=$(gh api user -q .login)
-      # shellcheck disable=SC2016
-      REPO=$(gh api graphql --paginate -F owner="''${1:-$DEFAULT_USER}" -f query='
-      query ($owner: String!, $endCursor: String) {
-        repositoryOwner(login: $owner) {
-          repositories(first: 30, after: $endCursor) {
-            pageInfo { hasNextPage endCursor }
-            nodes { nameWithOwner }
-          }
+pkgs.writeShellApplication {
+  name = "gh-q";
+  # home-manager の programs.gh.extensions は p.pname をリンク名に使う
+  derivationArgs.pname = "gh-q";
+  runtimeInputs = with pkgs; [ gh fzf ghq ];
+  text = ''
+    DEFAULT_USER=$(gh api user -q .login)
+    # shellcheck disable=SC2016
+    REPO=$(gh api graphql --paginate -F owner="''${1:-$DEFAULT_USER}" -f query='
+    query ($owner: String!, $endCursor: String) {
+      repositoryOwner(login: $owner) {
+        repositories(first: 30, after: $endCursor) {
+          pageInfo { hasNextPage endCursor }
+          nodes { nameWithOwner }
         }
       }
-      ' -q '.data.repositoryOwner.repositories.nodes[].nameWithOwner' | fzf)
-      ghq get -p "$REPO" "''${@:2}"
-    '';
-  };
-in
-# home-manager の programs.gh.extensions は p.pname をリンク名に使うが、
-# writeShellApplication の結果には pname が無いので mkDerivation で包み直す
-pkgs.stdenvNoCC.mkDerivation {
-  pname = "gh-q";
-  version = "0.1.0";
-  dontUnpack = true;
-  installPhase = ''
-    mkdir -p $out/bin
-    cp ${app}/bin/gh-q $out/bin/gh-q
+    }
+    ' -q '.data.repositoryOwner.repositories.nodes[].nameWithOwner' | fzf)
+    ghq get -p "$REPO" "''${@:2}"
   '';
 }
