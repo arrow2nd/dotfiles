@@ -162,6 +162,13 @@
     enable32Bit = true;
   };
 
+  # Steam
+  programs.steam = {
+    enable = true;
+    # Windows 向けのゲームを Proton で動かすため
+    protontricks.enable = true;
+  };
+
   # ly (DM)
   services.displayManager.ly = {
     enable = true;
