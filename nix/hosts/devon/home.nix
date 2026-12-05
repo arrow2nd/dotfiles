@@ -132,7 +132,14 @@
 
   home.packages = with pkgs; [
     firefox
-    discord
+    # nixpkgs 26.05 の discord は autoPatchelf で本体バイナリを書き換えるため、
+    # Krisp の署名チェックに失敗してノイズ抑制が無効になる。
+    # 公式バイナリを無加工のまま buildFHSEnv で動かす修正が 26.05 に降りてくるまで unstable から取る。
+    # @see https://github.com/NixOS/nixpkgs/pull/544831
+    (import inputs.nixpkgs-unstable {
+      inherit (pkgs.stdenv.hostPlatform) system;
+      config.allowUnfree = true;
+    }).discord
     vlc
     # stable は GStreamer 連携なしでビルドされており、DirectShow での音声や動画の再生に失敗するので full を使う。
     wineWow64Packages.full
