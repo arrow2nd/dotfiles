@@ -147,6 +147,9 @@
   # SSH
   services.gnome.gcr-ssh-agent.enable = false;
 
+  # AT-SPI
+  services.gnome.at-spi2-core.enable = true;
+
   # Audio
   security.rtkit.enable = true;
   services.pipewire = {
