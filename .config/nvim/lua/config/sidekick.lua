@@ -22,7 +22,7 @@ require("sidekick").setup({
         hide_n = { "q", "hide", mode = "n" }, -- hide from normal mode
         prompt = { "<c-p>", "prompt" }, -- insert prompt or context
         insert_from_buffer = {
-          "<c-n>",
+          "<c-g>",
           function(t)
             -- Store the sidekick instance globally
             _G.sidekick_active_terminal = t
@@ -127,7 +127,7 @@ vim.api.nvim_create_autocmd({ "BufReadCmd" }, {
     vim.api.nvim_set_option_value("buflisted", false, { buf = bufnr })
 
     vim.api.nvim_buf_set_keymap(bufnr, "n", "q", "<Cmd>q<CR>", { noremap = true, silent = true })
-    vim.api.nvim_buf_set_keymap(bufnr, "n", "<c-n>", "<Cmd>q<CR>", { noremap = true, silent = true })
+    vim.api.nvim_buf_set_keymap(bufnr, "n", "<c-g>", "<Cmd>q<CR>", { noremap = true, silent = true })
     vim.api.nvim_buf_set_keymap(bufnr, "n", "Q", "<Cmd>q!<CR>", { noremap = true, silent = true })
 
     -- Recall last prompt with <C-l>
