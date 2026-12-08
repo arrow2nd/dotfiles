@@ -43,3 +43,13 @@ h.nmap("<Leader>gP", "<CMD>Git push origin HEAD<CR>")
 
 -- codediff
 h.nmap("<Leader>gd", "<CMD>CodeDiff<CR>")
+
+-- orca
+for _, mode in pairs({ "n", "x" }) do
+  h[mode .. "map"]("<Leader>or", function()
+    require("util.sidekick_review").open({
+      send = require("util.orca").send,
+      title_prefix = "Orca: ",
+    })
+  end, { desc = "Orca Review Comment" })
+end

@@ -35,7 +35,11 @@ local function send(msg)
 end
 
 --- 選択範囲（ノーマルモードではカーソル行）に対するコメント欄を開く
-function M.open()
+---@param opts? { send?: fun(msg: string), title_prefix?: string }
+function M.open(opts)
+  opts = opts or {}
+  local send_fn = opts.send or send
+  local title_prefix = opts.title_prefix or ""
   local buf = vim.api.nvim_get_current_buf()
   local src_win = vim.api.nvim_get_current_win()
 
@@ -73,7 +77,7 @@ function M.open()
     width = width,
     height = 5,
     border = "single",
-    title = " " .. location .. " ",
+    title = " " .. title_prefix .. location .. " ",
     footer = " <C-s>/<CR>: send  q: cancel ",
     footer_pos = "right",
   })
@@ -106,7 +110,7 @@ function M.open()
       "",
       question,
     }, "\n")
-    send(msg)
+    send_fn(msg)
   end
 
   local opts = { buffer = input, nowait = true, silent = true }
