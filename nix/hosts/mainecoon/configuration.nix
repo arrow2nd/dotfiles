@@ -133,6 +133,7 @@ in
     unzip
     usbutils
     pciutils
+    ghostty.terminfo # Ghostty からの SSH 接続用
 
     # AMD GPU / ROCm 確認・監視用
     rocmPackages.rocminfo
