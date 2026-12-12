@@ -53,25 +53,36 @@ let
   '';
 in
 {
-  home.packages = [
-    llm.claude-code
-    codex
-    llm.agent-browser
-    llm.antigravity-cli
-    llm.orca
-    pkgs.sox # Claude Code のマイク用
-  ];
-
-  # 静的設定は直接 symlink
-  home.file = {
-    ".claude/CLAUDE.md" = linkRepo "CLAUDE.md";
-    ".claude/statusline-command" = linkRepo "statusline-command";
-    ".codex/AGENTS.md" = linkRepo "CLAUDE.md";
+  options.llmAgents.enableGui = lib.mkOption {
+    type = lib.types.bool;
+    default = true;
+    description = "GUI や音声入力に依存するエージェント関連ツールを含めるか";
   };
 
-  home.activation = {
-    claudeSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] syncSettings;
-    claudeStaticDirs = lib.hm.dag.entryAfter [ "writeBoundary" ] syncStaticDirs;
-    codexSkills = lib.hm.dag.entryAfter [ "writeBoundary" ] syncCodexSkills;
+  config = {
+    home.packages =
+      [
+        llm.claude-code
+        codex
+        llm.agent-browser
+        llm.antigravity-cli
+      ]
+      ++ lib.optionals config.llmAgents.enableGui [
+        llm.orca
+        pkgs.sox # Claude Code のマイク用
+      ];
+
+    # 静的設定は直接 symlink
+    home.file = {
+      ".claude/CLAUDE.md" = linkRepo "CLAUDE.md";
+      ".claude/statusline-command" = linkRepo "statusline-command";
+      ".codex/AGENTS.md" = linkRepo "CLAUDE.md";
+    };
+
+    home.activation = {
+      claudeSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] syncSettings;
+      claudeStaticDirs = lib.hm.dag.entryAfter [ "writeBoundary" ] syncStaticDirs;
+      codexSkills = lib.hm.dag.entryAfter [ "writeBoundary" ] syncCodexSkills;
+    };
   };
 }
