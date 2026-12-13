@@ -68,6 +68,9 @@ in
         llm.antigravity-cli
         llm.orca
       ]
+      ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+        pkgs.bubblewrap # Codex のサンドボックス用
+      ]
       ++ lib.optionals config.llmAgents.enableGui [
         pkgs.sox # Claude Code のマイク用
       ];
