@@ -66,9 +66,9 @@ in
         codex
         llm.agent-browser
         llm.antigravity-cli
+        llm.orca
       ]
       ++ lib.optionals config.llmAgents.enableGui [
-        llm.orca
         pkgs.sox # Claude Code のマイク用
       ];
 
