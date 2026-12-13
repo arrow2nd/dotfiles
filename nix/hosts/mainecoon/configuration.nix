@@ -104,7 +104,13 @@ in
   # Use latest kernel.
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
-  boot.kernelParams = [ "consoleblank=60" ];
+  # NixOS ではディスプレイを使用しないため、接続されている出力をカーネル起動時に無効化する
+  # （復旧時や未使用ポート接続時のフォールバックとして consoleblank も残す）
+  boot.kernelParams = [
+    "consoleblank=60"
+    "video=DP-3:d"
+    "video=HDMI-A-1:d"
+  ];
 
   # Hardware (AMD Ryzen 7 5700X + Radeon RX 7800 XT / RDNA3 gfx1101)
   hardware.enableRedistributableFirmware = true;
