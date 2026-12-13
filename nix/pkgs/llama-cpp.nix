@@ -1,4 +1,4 @@
-# TODO: nixpkgs の llama-cpp は inkling2_loop (b12xxx で追加) や PLaMo 3 のトークナイザに未対応のため upstream のタグに差し替える
+# TODO: nixpkgs の llama-cpp は qwen4exp (b13xxx) や inkling2_loop (b12xxx)、PLaMo 3 のトークナイザに未対応のため upstream のタグに差し替える
 # GPU バックエンドを選んだ llama-cpp を package として受け取る
 {
   lib,
@@ -7,12 +7,12 @@
 }:
 package.overrideAttrs (
   finalAttrs: old: {
-    version = "12776";
+    version = "13171";
     src = pkgs.fetchFromGitHub {
       owner = "ggml-org";
       repo = "llama.cpp";
       tag = "b${finalAttrs.version}";
-      hash = "sha256-dYPp3PGNyLM7dVp6YzhzGtgoHKHPccOFKFBlJ+zR8gE=";
+      hash = "sha256-L4VvV1Cl2XAK9nXPfLmAmICfjVYefwpY9ilL+cubOr0=";
       leaveDotGit = true;
       postFetch = ''
         git -C "$out" rev-parse --short HEAD > $out/COMMIT
