@@ -118,12 +118,52 @@
         baseUrl = "http://mainecoon:8080/v1";
         api = "openai-completions";
         apiKey = "dummy";
+        compat = {
+          supportsDeveloperRole = false;
+          maxTokensField = "max_tokens";
+        };
         models = [
           {
-            id = "default";
-            name = "mainecoon (llama-server)";
+            id = "Qwen4-35B-A3B-Enpitsu-JA-v2-Q4_K_M";
+            name = "Qwen4 35B-A3B Enpitsu-JA v2 (mainecoon)";
+            reasoning = true;
+            input = [ "text" "image" ];
+            contextWindow = 131072;
+            maxTokens = 32768;
+            cost = {
+              input = 0;
+              output = 0;
+              cacheRead = 0;
+              cacheWrite = 0;
+            };
+          }
+          {
+            id = "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS";
+            name = "Qwen4 35B-A3B GSQ-RCO IQ3_XXS (mainecoon / 高速)";
+            reasoning = true;
+            input = [ "text" "image" ];
             contextWindow = 32768;
-            maxTokens = 8192;
+            maxTokens = 16384;
+            cost = {
+              input = 0;
+              output = 0;
+              cacheRead = 0;
+              cacheWrite = 0;
+            };
+          }
+          {
+            id = "Qwen4-35B-A3B-UD-Q4_K_XL";
+            name = "Qwen4 35B-A3B UD-Q4_K_XL (mainecoon)";
+            reasoning = true;
+            input = [ "text" "image" ];
+            contextWindow = 131072;
+            maxTokens = 32768;
+            cost = {
+              input = 0;
+              output = 0;
+              cacheRead = 0;
+              cacheWrite = 0;
+            };
           }
         ];
       };

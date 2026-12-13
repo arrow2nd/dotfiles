@@ -1,6 +1,93 @@
 { lib, pkgs, ... }:
 let
-  llamaCppRocm = pkgs.callPackage ../../pkgs/llama-cpp.nix { package = pkgs.llama-cpp-rocm; };
+  llamaCppRocm = (pkgs.callPackage ../../pkgs/llama-cpp.nix {
+    package = pkgs.llama-cpp.override {
+      rocmSupport = true;
+      rocmGpuTargets = [ "gfx1101" ];
+    };
+  }).overrideAttrs (old: {
+    cmakeFlags = old.cmakeFlags ++ [
+      "-DGGML_AVX=ON"
+      "-DGGML_AVX2=ON"
+      "-DGGML_FMA=ON"
+      "-DGGML_F16C=ON"
+      "-DGGML_BMI2=ON"
+    ];
+  });
+
+  llamaModelsPreset = pkgs.writeText "llama-models-preset.ini" ''
+    version = 1
+
+    [Qwen4-35B-A3B-Enpitsu-JA-v2-Q4_K_M]
+    fit = off
+    ctx-size = 131072
+    batch-size = 4096
+    ubatch-size = 2048
+    parallel = 1
+    flash-attn = on
+    cache-type-k = q8_0
+    cache-type-v = q8_0
+    load-mode = mmap
+    lazy-mode = on
+    override-tensor = per_layer_token_embd=CPU
+    cpu-moe = true
+    moe-cache-mib = 7680
+    no-mmproj-offload = true
+    spec-type = draft-mtp
+    spec-draft-n-max = 2
+    spec-draft-n-ubatch = 512
+    temp = 1.0
+    top-p = 0.95
+    top-k = 20
+    min-p = 0.0
+    presence-penalty = 0.0
+
+    [Qwen4-35B-A3B-UD-Q4_K_XL]
+    fit = off
+    ctx-size = 131072
+    batch-size = 4096
+    ubatch-size = 2048
+    parallel = 1
+    flash-attn = on
+    cache-type-k = q8_0
+    cache-type-v = q8_0
+    load-mode = mmap
+    lazy-mode = on
+    override-tensor = per_layer_token_embd=CPU
+    cpu-moe = true
+    moe-cache-mib = 7680
+    no-mmproj-offload = true
+    spec-type = draft-mtp
+    spec-draft-n-max = 2
+    spec-draft-n-ubatch = 512
+    lora = /home/arrow2nd/.local/share/llama-loras/qwen4-35b-a3b-multilingual-fix.gguf
+    temp = 1.0
+    top-p = 0.95
+    top-k = 20
+    min-p = 0.0
+
+    [Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS]
+    fit = off
+    ctx-size = 32768
+    batch-size = 2048
+    ubatch-size = 1024
+    parallel = 1
+    flash-attn = on
+    cache-type-k = q4_0
+    cache-type-v = q4_0
+    load-mode = mmap
+    lazy-mode = on
+    override-tensor = per_layer_token_embd=CPU
+    no-mmproj-offload = true
+    spec-type = draft-mtp
+    spec-draft-n-max = 2
+    spec-draft-n-ubatch = 512
+    lora = /home/arrow2nd/.local/share/llama-loras/qwen4-35b-a3b-multilingual-fix.gguf
+    temp = 1.0
+    top-p = 0.95
+    top-k = 20
+    min-p = 0.0
+  '';
 in
 {
   imports = [
@@ -109,6 +196,7 @@ in
         "--host" "0.0.0.0"
         "--port" "8080"
         "--models-dir" "/home/arrow2nd/models"
+        "--models-preset" "${llamaModelsPreset}"
         "--models-max" "1"
         "--sleep-idle-seconds" "600"
         "-ngl" "99"
