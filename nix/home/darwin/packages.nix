@@ -11,7 +11,6 @@
     gnupg
     imagemagick
     jqp
-    rustup
     SDL2_image
     vim
     wget

@@ -69,11 +69,6 @@ for _, mode in pairs({ "n", "v" }) do
     require("sidekick.cli").toggle({ name = "codex", focus = true })
   end, { desc = "Sidekick Codex Toggle" })
 
-  -- OpenCode
-  h[mode .. "map"]("<leader>ao", function()
-    require("sidekick.cli").toggle({ name = "opencode", focus = true })
-  end, { desc = "Sidekick Codex Toggle" })
-
   -- プロンプト選択
   h[mode .. "map"]("<leader>ap", function()
     require("sidekick.cli").select_prompt()

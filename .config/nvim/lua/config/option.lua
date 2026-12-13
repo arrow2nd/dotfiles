@@ -11,17 +11,6 @@ opt.termguicolors = true
 -- statusline を下部に固定
 opt.laststatus = 3
 
--- ウィンドウのボーダー
-opt.fillchars = {
-  horiz = "━",
-  horizup = "┻",
-  horizdown = "┳",
-  vert = "┃",
-  vertleft = "┫",
-  vertright = "┣",
-  verthoriz = "╋",
-}
-
 -- splitの位置
 vim.o.splitright = true
 
@@ -98,13 +87,6 @@ opt.history = 512
 opt.completeopt = "menuone,noinsert"
 opt.pumheight = 24
 opt.pumborder = "single"
-
--- XXX: LTSのNodeを使うように（プロジェクトのNodeのバージョンが14.xとかだと、LSPによっては動かないことがあるため）
-local home_dir = vim.fn.expand("$HOME")
-local node_bin = "/.local/share/mise/installs/node/lts/bin"
-
-vim.g.node_host_prog = home_dir .. node_bin .. "/node"
-vim.cmd("let $PATH = '" .. home_dir .. node_bin .. ":' . $PATH")
 
 -- LSPの警告フォーマット
 -- ref: https://dev.classmethod.jp/articles/eetann-change-neovim-lsp-diagnostics-format/

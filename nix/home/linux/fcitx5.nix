@@ -1,15 +1,5 @@
-{ config, pkgs, lib, ... }:
-
-let
-  dictionaries = import ../../pkgs/skk-dictionaries.nix { inherit pkgs; };
-in
+{ ... }:
 {
-  home.file = {
-    ".skk/SKK-JISYO.L".source = "${pkgs.skkDictionaries.l}/share/skk/SKK-JISYO.L";
-    ".skk/skk-jisyo.imas.utf8".source = dictionaries.imas;
-    ".skk/skk-jisyo-emoji-ja.utf8".source = dictionaries.emoji;
-  };
-
   # AltTriggerKeys（デフォルトは Shift_L）が大文字入力や範囲選択のたびに
   # 英/かなを切り替えて誤爆するため、空にして無効化する
   xdg.configFile."fcitx5/config".text = ''
@@ -87,13 +77,5 @@ in
     ShowPreeditForPassword=False
     # Interval of saving user data in minutes
     AutoSavePeriod=30
-  '';
-
-  # fcitx5-skk は ~/.local/share/fcitx5/skk/dictionary_list を読む
-  xdg.dataFile."fcitx5/skk/dictionary_list".text = ''
-    type=file,file=${config.home.homeDirectory}/.local/share/fcitx5/skk/user.dict,mode=readwrite
-    type=file,file=${config.home.homeDirectory}/.skk/SKK-JISYO.L,mode=readonly
-    type=file,file=${config.home.homeDirectory}/.skk/skk-jisyo.imas.utf8,mode=readonly,encoding=UTF-8
-    type=file,file=${config.home.homeDirectory}/.skk/skk-jisyo-emoji-ja.utf8,mode=readonly,encoding=UTF-8
   '';
 }

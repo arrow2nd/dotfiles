@@ -5,7 +5,7 @@
     ../../home/linux
 
     ../../home/linux/niri.nix
-    ../../home/linux/skk.nix
+    ../../home/linux/fcitx5.nix
     ../../home/linux/takumi-guard.nix
     ../../home/linux/ruru-bridge.nix
   ];
@@ -205,7 +205,6 @@
     # stable は GStreamer 連携なしでビルドされており、DirectShow での音声や動画の再生に失敗するので full を使う。
     wineWow64Packages.full
 
-    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.cursor-agent
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.pi
 
     # XXX: AMD Radeon 860M (Krackan) は Chrome の GPU blocklist で SwiftShader に

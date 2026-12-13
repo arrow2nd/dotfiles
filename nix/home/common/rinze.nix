@@ -16,7 +16,7 @@ in
         dictionaries.emoji
       ];
     };
-    # macOS は入力メソッドの rinze.app も入れる。Linux は fcitx5-rinze を modules/linux/fcitx5-skk.nix で入れる
+    # macOS は入力メソッドの rinze.app も入れる。Linux は fcitx5-rinze を modules/linux/fcitx5.nix で入れる
     macos.enable = pkgs.stdenv.hostPlatform.isDarwin;
   };
 

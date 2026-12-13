@@ -5,8 +5,10 @@ require("blink.cmp").setup({
     ["<C-p>"] = { "select_prev", "fallback" },
     ["<C-y>"] = { "accept", "fallback" },
     ["<C-e>"] = { "cancel", "fallback" },
+    ["<C-l>"] = { "snippet_forward", "fallback" },
+    ["<C-h>"] = { "snippet_backward", "fallback" },
   },
-  snippets = { preset = "vsnip" },
+  snippets = { preset = "default" },
   fuzzy = { implementation = "lua" },
   completion = {
     list = { selection = { preselect = true, auto_insert = false } },

@@ -14,9 +14,6 @@ vim.api.nvim_create_autocmd({ "InsertEnter" }, {
   once = true,
 })
 
--- git
-require("mini.git").setup()
-
 -- diff
 require("mini.diff").setup({
   view = {
@@ -49,11 +46,6 @@ require("mini.surround").setup({
     suffix_next = "n",
   },
 })
-
--- VSCode Neovim なら以下のプラグインは不要なので早期リターン
-if vim.g.vscode then
-  return
-end
 
 -- files
 require("mini.files").setup({

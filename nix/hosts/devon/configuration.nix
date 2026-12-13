@@ -5,7 +5,7 @@
     ./hardware-configuration.nix
     ../../modules/nix-settings.nix
     ../../modules/linux/fonts.nix
-    ../../modules/linux/fcitx5-skk.nix
+    ../../modules/linux/fcitx5.nix
     ../../modules/linux/docker.nix
     ../../modules/linux/clamav.nix
   ];
