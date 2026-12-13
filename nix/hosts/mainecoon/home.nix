@@ -53,11 +53,37 @@ in
 
   systemd.user.startServices = "sd-switch";
 
+  # ヘッドレス環境では graphical-session が起動しないため、default.target で secrets のみ常駐させる
+  # パスワードレスのデフォルトキーリングが存在する場合は起動直後にアンロックする
+  systemd.user.services.gnome-keyring = {
+    Unit = {
+      Description = "GNOME Keyring daemon (secrets)";
+      After = [ "dbus.socket" ];
+      Requires = [ "dbus.socket" ];
+    };
+    Service = {
+      Type = "dbus";
+      BusName = "org.freedesktop.secrets";
+      ExecStart = "/run/wrappers/bin/gnome-keyring-daemon --replace --foreground --components=secrets";
+      ExecStartPost = "-${lib.getExe' pkgs.glib "gdbus"} call --session --timeout 2 --dest org.freedesktop.secrets --object-path /org/freedesktop/secrets --method org.freedesktop.Secret.Service.Unlock \"['/org/freedesktop/secrets/aliases/default']\"";
+      Restart = "on-failure";
+      RestartSec = 5;
+    };
+    Install = {
+      WantedBy = [ "default.target" ];
+    };
+  };
+
   # devon / Orca Mobile から Tailscale 経由で操作するためのヘッドレス Orca サーバー
   # firewall 側で tailscale0 のみ許可しているため、0.0.0.0 待受でも外部 LAN には露出しない
   systemd.user.services.orca-serve = {
     Unit = {
       Description = "Orca server (orca-ide serve --supervise)";
+      After = [
+        "dbus.socket"
+        "gnome-keyring.service"
+      ];
+      Wants = [ "gnome-keyring.service" ];
       StartLimitIntervalSec = 900;
       StartLimitBurst = 5;
     };
@@ -77,6 +103,9 @@ in
       Environment = [
         "PATH=${orcaServePath}"
         "ORCA_USER_DATA_PATH=${homeDir}/.config/orca"
+        # ヘッドレス環境では XDG_CURRENT_DESKTOP が未設定のため、Electron の safeStorage に
+        # libsecret バックエンドを明示する（orca-ide serve の supervisor が Electron 子プロセスへ転送する）
+        "ORCA_ELECTRON_ARGS=--password-store=gnome-libsecret"
       ];
       Restart = "on-failure";
       RestartSec = 10;
@@ -110,6 +139,7 @@ in
     tmux
     yazi
     fastfetch
+    libsecret # secret-tool でヘッドレス keyring の状態確認・管理を行うため
 
     go
     python3

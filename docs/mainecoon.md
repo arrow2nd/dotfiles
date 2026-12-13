@@ -21,6 +21,42 @@ mise install
 gh auth login
 ```
 
+### Orca リモートサーバーのキーリング初期化とサインイン
+
+`mainecoon` はヘッドレス環境のため、`gnome-keyring-daemon`（`secrets` コンポーネントのみ）を `systemd --user` で常駐させ、`orca-serve` には `ORCA_ELECTRON_ARGS=--password-store=gnome-libsecret` を渡している。
+
+初回のみ、`mainecoon` 上でデフォルトキーリングを作成する（再起動後も無人アンロックできるようパスワードレス形式を使う。暗号化キーリングを使いたい場合は後述の通り手動アンロック運用となる）:
+
+```sh
+mkdir -p ~/.local/share/keyrings
+chmod 700 ~/.local/share/keyrings
+cat > ~/.local/share/keyrings/Default_keyring.keyring <<'EOF'
+[keyring]
+display-name=Default keyring
+ctime=0
+mtime=0
+lock-on-idle=false
+lock-after=false
+EOF
+printf 'Default_keyring' > ~/.local/share/keyrings/default
+chmod 600 ~/.local/share/keyrings/Default_keyring.keyring ~/.local/share/keyrings/default
+```
+
+キーリング作成後、`gnome-keyring` と `orca-serve` を再起動してアンロック状態を確認する:
+
+```sh
+systemctl --user restart gnome-keyring orca-serve
+gdbus call --session --dest org.freedesktop.secrets \
+  --object-path /org/freedesktop/secrets/aliases/default \
+  --method org.freedesktop.DBus.Properties.Get org.freedesktop.Secret.Collection Locked
+# (<false>,) が返ればアンロック済み
+```
+
+その後、クライアント側（devon / Orca Mobile）または `mainecoon` 上の `orca-ide auth login` から Orca アカウントへサインインする。
+
+> [!NOTE]
+> パスワードレスのデフォルトキーリングは `~/.local/share/keyrings/Default_keyring.keyring`（`0600`）に平文でシークレットを保存する。ディスク上の暗号化を優先する場合はパスワード付き `login.keyring` を作成し、再起動のたびに `printf '%s' "$PASS" | gnome-keyring-daemon --unlock --components=secrets` 等でアンロックしてから `systemctl --user restart orca-serve` を実行する。
+
 ### Orca リモートサーバーのペアリング
 
 `orca-serve`（ポート `6768`）は `systemd --user` で常駐する。初回のみ `mainecoon` 上でペアリングコードを発行して各端末を登録する。

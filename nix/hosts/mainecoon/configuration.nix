@@ -184,6 +184,10 @@ in
   # ld-linux (Python / ROCm wheel 等の動的バイナリ実行用)
   programs.nix-ld.enable = true;
 
+  # Secret Service (ヘッドレス環境での Orca サインイン保存用)
+  services.gnome.gnome-keyring.enable = true;
+  services.gnome.gcr-ssh-agent.enable = false;
+
   # llama-server
   systemd.tmpfiles.rules = [
     "d /home/arrow2nd/models 0755 arrow2nd users -"
