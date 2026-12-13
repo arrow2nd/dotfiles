@@ -21,9 +21,15 @@
     wl-screenrec
     shotcut
     oxker
+    (callPackage ../../pkgs/lyriflow.nix { })
   ];
 
   xdg.configFile = {
     "waybar".source = linkDotfile ".config/waybar";
+  };
+
+  home.file = {
+    # 自作スクリプト
+    ".local/bin/nowplaying-lyriflow".source = linkDotfile ".local/bin/nowplaying-lyriflow";
   };
 }

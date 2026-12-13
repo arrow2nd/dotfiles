@@ -13,8 +13,5 @@
     ".zshenv".source = linkDotfile ".zshenv";
     ".zsh".source = linkDotfile ".zsh";
     ".vimrc".source = linkDotfile ".vimrc";
-
-    # 自作スクリプト
-    ".local/bin/nowplaying-lyriflow".source = linkDotfile ".local/bin/nowplaying-lyriflow";
   };
 }
