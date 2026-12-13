@@ -15,7 +15,6 @@ return {
     end,
   },
   "vim-jp/vimdoc-ja",
-  "nvim-lua/plenary.nvim",
   {
     "echasnovski/mini.nvim",
     config = function()
@@ -112,7 +111,6 @@ return {
   {
     "hrsh7th/vim-vsnip",
     init = function()
-      vim.g.vsnip_snippet_dir = "~/.config/vsnip"
       vim.cmd('imap <expr> <C-l> vsnip#jumpable(1) ? "<Plug>(vsnip-jump-next)" : "<C-l>"')
       vim.cmd('smap <expr> <C-l> vsnip#jumpable(1) ? "<Plug>(vsnip-jump-next)" : "<C-l>"')
       vim.cmd('imap <expr> <C-h> vsnip#jumpable(-1) ? "<Plug>(vsnip-jump-prev)" : "<C-h>"')

@@ -1,6 +1,0 @@
-{
-  "diagnostics.globals": ["vim", "MiniStatusline",
-        "hs",
-        "spoon"],
-  "diagnostics.disable": ["undefined-field", "different-requires"]
-}

@@ -11,17 +11,6 @@ opt.termguicolors = true
 -- statusline を下部に固定
 opt.laststatus = 3
 
--- ウィンドウのボーダー
-opt.fillchars = {
-  horiz = "━",
-  horizup = "┻",
-  horizdown = "┳",
-  vert = "┃",
-  vertleft = "┫",
-  vertright = "┣",
-  verthoriz = "╋",
-}
-
 -- splitの位置
 vim.o.splitright = true
 

@@ -14,9 +14,6 @@ vim.api.nvim_create_autocmd({ "InsertEnter" }, {
   once = true,
 })
 
--- git
-require("mini.git").setup()
-
 -- diff
 require("mini.diff").setup({
   view = {
