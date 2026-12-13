@@ -103,18 +103,8 @@ return {
   {
     "saghen/blink.cmp",
     version = "1.*",
-    dependencies = { "hrsh7th/vim-vsnip" },
     config = function()
       require("config.blink")
-    end,
-  },
-  {
-    "hrsh7th/vim-vsnip",
-    init = function()
-      vim.cmd('imap <expr> <C-l> vsnip#jumpable(1) ? "<Plug>(vsnip-jump-next)" : "<C-l>"')
-      vim.cmd('smap <expr> <C-l> vsnip#jumpable(1) ? "<Plug>(vsnip-jump-next)" : "<C-l>"')
-      vim.cmd('imap <expr> <C-h> vsnip#jumpable(-1) ? "<Plug>(vsnip-jump-prev)" : "<C-h>"')
-      vim.cmd('smap <expr> <C-h> vsnip#jumpable(-1) ? "<Plug>(vsnip-jump-prev)" : "<C-h>"')
     end,
   },
   {
