@@ -73,6 +73,8 @@ in
   users.users.arrow2nd = {
     isNormalUser = true;
     description = "arrow2nd";
+    # ログアウト中も systemd --user のサービス（orca-serve 等）を維持する
+    linger = true;
     extraGroups = [
       "wheel"
       "networkmanager"

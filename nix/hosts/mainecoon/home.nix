@@ -1,6 +1,22 @@
-{ lib, pkgs, ... }:
+{ config, inputs, lib, pkgs, ... }:
 let
   llamaCppRocm = pkgs.callPackage ../../pkgs/llama-cpp.nix { package = pkgs.llama-cpp-rocm; };
+  orca = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.orca;
+  homeDir = config.home.homeDirectory;
+  orcaServePath = lib.concatStringsSep ":" [
+    "${homeDir}/.local/bin"
+    "${homeDir}/.local/share/mise/shims"
+    "${homeDir}/.deno/bin"
+    "${homeDir}/go/bin"
+    "${homeDir}/.cargo/bin"
+    "/run/wrappers/bin"
+    "${homeDir}/.nix-profile/bin"
+    "/nix/profile/bin"
+    "${homeDir}/.local/state/nix/profile/bin"
+    "/etc/profiles/per-user/${config.home.username}/bin"
+    "/nix/var/nix/profiles/default/bin"
+    "/run/current-system/sw/bin"
+  ];
 in
 {
   imports = [
@@ -19,8 +35,47 @@ in
   programs.home-manager.enable = true;
   nixpkgs.config.allowUnfree = true;
 
-  # ヘッドレス環境のため GUI・音声入力依存のツールは入れない
+  # ヘッドレス環境のため音声入力依存のツールは入れない（orca は serve で使うため共通に含まれる）
   llmAgents.enableGui = false;
+
+  systemd.user.startServices = "sd-switch";
+
+  # devon / Orca Mobile から Tailscale 経由で操作するためのヘッドレス Orca サーバー
+  # firewall 側で tailscale0 のみ許可しているため、0.0.0.0 待受でも外部 LAN には露出しない
+  systemd.user.services.orca-serve = {
+    Unit = {
+      Description = "Orca server (orca-ide serve --supervise)";
+      StartLimitIntervalSec = 900;
+      StartLimitBurst = 5;
+    };
+    Service = {
+      Type = "simple";
+      ExecStart = lib.escapeShellArgs [
+        "${orca}/bin/orca-ide"
+        "serve"
+        "--supervise"
+        "--no-pairing"
+        "--port"
+        "6768"
+        "--bind"
+        "0.0.0.0"
+        "--refuse-public"
+      ];
+      Environment = [
+        "PATH=${orcaServePath}"
+        "ORCA_USER_DATA_PATH=${homeDir}/.config/orca"
+      ];
+      Restart = "on-failure";
+      RestartSec = 10;
+      TimeoutStopSec = 90;
+      # supervisor だけを終了させ、開いているターミナルセッション（terminal daemon）を維持する
+      KillMode = "process";
+      TasksMax = "infinity";
+    };
+    Install = {
+      WantedBy = [ "default.target" ];
+    };
+  };
 
   programs.git.settings = {
     user.email = "44780846+arrow2nd@users.noreply.github.com";
