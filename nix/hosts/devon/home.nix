@@ -120,9 +120,9 @@
         apiKey = "dummy";
         models = [
           {
-            id = "default";
-            name = "mainecoon (llama-server)";
-            contextWindow = 32768;
+            id = "Qwen4-35B-A3B-Enpitsu-JA-v2-Q4_K_M";
+            name = "Qwen4-35B-A3B-Enpitsu-JA-v2-Q4_K_M (mainecoon)";
+            contextWindow = 131072;
             maxTokens = 8192;
           }
         ];
