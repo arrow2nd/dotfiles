@@ -31,9 +31,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # nix-community.cachix.org のバイナリキャッシュと unstable の依存（libghostty-vt 等）を使うため follows しない
     neovim-nightly-overlay = {
       url = "github:nix-community/neovim-nightly-overlay";
-      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     # 1Password Service Account 経由でシークレットを管理したいっす！
