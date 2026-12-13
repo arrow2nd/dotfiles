@@ -5,7 +5,7 @@
     ../../home/linux
 
     ../../home/linux/niri.nix
-    ../../home/linux/skk.nix
+    ../../home/linux/fcitx5.nix
     ../../home/linux/takumi-guard.nix
     ../../home/linux/ruru-bridge.nix
   ];
