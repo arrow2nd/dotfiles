@@ -16,6 +16,5 @@
 
     # 自作スクリプト
     ".local/bin/nowplaying-lyriflow".source = linkDotfile ".local/bin/nowplaying-lyriflow";
-    ".local/bin/vime".source = linkDotfile ".local/bin/vime";
   };
 }

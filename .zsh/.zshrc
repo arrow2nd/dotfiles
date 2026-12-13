@@ -201,7 +201,6 @@ abbrev-alias nixgc='nix-collect-garbage --delete-older-than 7d && sudo nix-colle
 
 # Neovim
 abbrev-alias v="nvim"
-abbrev-alias nvim-rebuild='make distclean && make CMAKE_BUILD_TYPE=Release CMAKE_INSTALL_PREFIX=$HOME/.local/nvim && make install'
 
 # 雑多
 abbrev-alias cls='clear'
@@ -299,7 +298,9 @@ command -v direnv >/dev/null 2>&1 && eval "$(direnv hook zsh)"
 # ローカル設定
 #
 
-[ -f $ZDOTDIR/.zshrc_local ] && . $ZDOTDIR/.zshrc_local
+# ZDOTDIR は dotfiles リポジトリの symlink なので、端末固有の設定はリポジトリ外に置く
+ZSH_LOCAL_RC="${XDG_CONFIG_HOME:-$HOME/.config}/zsh/.zshrc_local"
+[ -f "$ZSH_LOCAL_RC" ] && . "$ZSH_LOCAL_RC"
 
 #
 # 一般設定

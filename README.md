@@ -28,4 +28,4 @@ git clone https://github.com/arrow2nd/dotfiles.git $HOME/dotfiles
 
 ## 追記
 
-- node は自動で入らないので `mise use --global node@lts` とかすること
+- `mise` 管理のランタイム（`.config/mise/config.toml`）は自動で入らないので、初回セットアップ後に `mise install` を実行すること
