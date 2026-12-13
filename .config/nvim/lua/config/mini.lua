@@ -47,11 +47,6 @@ require("mini.surround").setup({
   },
 })
 
--- VSCode Neovim なら以下のプラグインは不要なので早期リターン
-if vim.g.vscode then
-  return
-end
-
 -- files
 require("mini.files").setup({
   options = {
