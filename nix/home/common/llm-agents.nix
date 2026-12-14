@@ -16,11 +16,13 @@ let
       "$@"
   '';
 
-  # XXX: settings.json は Claude Code 自身が書き換えるので、symlink ではなくコピーを初期値として置く
+  # 各 CLI や Orca も設定を更新するため、フックを維持して同期する。
   syncSettings = ''
-    run install -D -m 644 \
-      ${claudeRepo}/settings.json \
-      ${claudeHome}/settings.json
+    run mkdir -p "${claudeHome}/bin"
+    run ln -sfn ${pkgs.shfmt}/bin/shfmt "${claudeHome}/bin/shfmt"
+    run ln -sfn ${pkgs.python3}/bin/python3 "${claudeHome}/bin/python3"
+    run ${pkgs.python3}/bin/python3 "${config.dotfiles.path}/nix/home/common/sync-agent-settings.py" \
+      "${claudeRepo}/settings.json"
   '';
 
   # XXX: ディレクトリごと symlink すると終わるのでディレクトリを切ってファイルのリンクを貼る
@@ -83,7 +85,7 @@ in
     };
 
     home.activation = {
-      claudeSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] syncSettings;
+      claudeSettings = lib.hm.dag.entryAfter [ "claudeStaticDirs" ] syncSettings;
       claudeStaticDirs = lib.hm.dag.entryAfter [ "writeBoundary" ] syncStaticDirs;
       codexSkills = lib.hm.dag.entryAfter [ "writeBoundary" ] syncCodexSkills;
     };
