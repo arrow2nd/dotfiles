@@ -42,6 +42,6 @@ pkgs.writeShellApplication {
       }
     }
     ' -q '.data.repositoryOwner.repositories.nodes[].nameWithOwner' | fzf)
-    ghq get -p "$REPO" "''${@:2}"
+    ghq get "''${@:2}" "$REPO"
   '';
 }

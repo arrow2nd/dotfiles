@@ -94,6 +94,8 @@
     vault = "個人"
   '';
 
+  programs.git.settings.commit.gpgsign = lib.mkForce false;
+
   programs.git.settings.user = {
     email = "44780846+arrow2nd@users.noreply.github.com";
     signingKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDY1VNUT5HxHowIXRVmBRK7LEkB5QmTrE2XMrQFSngG6";

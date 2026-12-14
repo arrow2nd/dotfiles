@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 {
   imports = [
     ../../home/common
@@ -10,6 +10,8 @@
     item = "SSH鍵 (scottish)"
     vault = "個人"
   '';
+
+  programs.git.settings.commit.gpgsign = lib.mkForce false;
 
   programs.git.settings.user = {
     email = "44780846+arrow2nd@users.noreply.github.com";
