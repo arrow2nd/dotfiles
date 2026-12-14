@@ -1,4 +1,4 @@
-# TODO: nixpkgs の llama-cpp は qwen4exp (b13xxx) や inkling2_loop (b12xxx)、PLaMo 3 のトークナイザに未対応のため upstream のタグに差し替える
+# TODO: nixpkgs の llama-cpp は qwen4exp (b13xxx) と inkling2_loop (b12xxx) のトークナイザに未対応のため upstream のタグに差し替える
 # GPU バックエンドを選んだ llama-cpp を package として受け取る
 {
   lib,

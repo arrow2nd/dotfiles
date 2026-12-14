@@ -12,6 +12,7 @@ sudo nixos-rebuild switch --flake ~/dotfiles/nix#mainecoon
 
 ```sh
 sudo tailscale up
+sudo systemctl restart devon-access
 ```
 
 `mise` 管理のランタイム導入と GitHub 認証を行う
@@ -52,16 +53,33 @@ gdbus call --session --dest org.freedesktop.secrets \
 # (<false>,) が返ればアンロック済み
 ```
 
-その後、クライアント側（devon / Orca Mobile）または `mainecoon` 上の `orca-ide auth login` から Orca アカウントへサインインする。
+その後、devon の Orca または `mainecoon` 上の `orca-ide auth login` から Orca アカウントへサインインする。
 
 > [!NOTE]
 > パスワードレスのデフォルトキーリングは `~/.local/share/keyrings/Default_keyring.keyring`（`0600`）に平文でシークレットを保存する。ディスク上の暗号化を優先する場合はパスワード付き `login.keyring` を作成し、再起動のたびに `printf '%s' "$PASS" | gnome-keyring-daemon --unlock --components=secrets` 等でアンロックしてから `systemctl --user restart orca-serve` を実行する。
 
+### Orca と llama.cpp の接続制限
+
+TCP 6768 と 8080 は本体と Tailscale 経由の devon に限定する。Orca Mobile など他の端末からの既存接続も通信できなくなる。適用前に別途 SSH 接続を確保する。devon の Pi は引き続き `http://mainecoon:8080/v1` を使用する。
+
+適用前に devon 本体で次の値を求め、`nix/hosts/mainecoon/devon-peer.py` の `DEVON_ID_HASH` と照合する。端末の再登録で ID が変わった場合は、この値を更新して再ビルドする。
+
+```sh
+tailscale status --json | jq -jer '.Self.ID' | sha256sum
+```
+
+`devon-access` は起動時、tailscaled の再起動時、nftables の再読み込み時にネットワークマップから許可先を取得する。照合できない場合は外部接続を許可しない。常時監視は行わないため、ログイン後やアドレス変更時、取得失敗からの復旧時は `sudo systemctl restart devon-access` で再取得する。アドレスを別端末に再割り当てする前に許可先をクリアするには `sudo systemctl stop devon-access` を実行する。
+
+```sh
+sudo nft list table inet devon_access
+journalctl -u devon-access -b
+```
+
+`devon4` と `devon6` の内容を devon の `tailscale ip` と照合する。アドレスは公開しない。IPv6 の許可はサービス自体の IPv4 待受を変更しない。
+
 ### Orca リモートサーバーのペアリング
 
-`orca-serve`（ポート `6768`）は `systemd --user` で常駐する。初回のみ `mainecoon` 上でペアリングコードを発行して各端末を登録する。
-
-devon などの PC 版 Orca 用:
+`orca-serve` は異常終了時に 10 秒から 5 段階で最大 300 秒まで再試行間隔を延ばす。手動停止時は自動再起動しない。初回のみ `mainecoon` 上で devon 用のペアリングコードを発行する。
 
 ```sh
 orca-ide pair --address mainecoon
@@ -71,12 +89,6 @@ orca-ide pair --address mainecoon
 
 ```sh
 orca-ide environment add --name mainecoon --pairing-code '<発行されたリンク>'
-```
-
-Orca Mobile 用（QR コードが表示される。MagicDNS の短名が引けない場合は `$(tailscale ip -4)` を指定）:
-
-```sh
-orca-ide pair --mobile --address mainecoon
 ```
 
 ## 更新

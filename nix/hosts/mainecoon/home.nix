@@ -74,8 +74,7 @@ in
     };
   };
 
-  # devon / Orca Mobile から Tailscale 経由で操作するためのヘッドレス Orca サーバー
-  # firewall 側で tailscale0 のみ許可しているため、0.0.0.0 待受でも外部 LAN には露出しない
+  # リモートからの接続は nftables で devon に限定する
   systemd.user.services.orca-serve = {
     Unit = {
       Description = "Orca server (orca-ide serve --supervise)";
@@ -84,8 +83,7 @@ in
         "gnome-keyring.service"
       ];
       Wants = [ "gnome-keyring.service" ];
-      StartLimitIntervalSec = 900;
-      StartLimitBurst = 5;
+      StartLimitIntervalSec = 0;
     };
     Service = {
       Type = "simple";
@@ -109,6 +107,8 @@ in
       ];
       Restart = "on-failure";
       RestartSec = 10;
+      RestartSteps = 5;
+      RestartMaxDelaySec = 300;
       TimeoutStopSec = 90;
       # supervisor だけを終了させ、開いているターミナルセッション（terminal daemon）を維持する
       KillMode = "process";

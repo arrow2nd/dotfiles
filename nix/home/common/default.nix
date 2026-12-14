@@ -11,7 +11,6 @@
     ./gh.nix
     ./ghostty.nix
     ./dotfiles-symlinks.nix
-    ./llama-cpp.nix
     ./llm-agents.nix
     ./trash-cleanup.nix
   ];

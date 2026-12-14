@@ -91,6 +91,7 @@ let
 in
 {
   imports = [
+    ./devon-access.nix
     ./hardware-configuration.nix
     ../../modules/nix-settings.nix
     ../../modules/linux/docker.nix
