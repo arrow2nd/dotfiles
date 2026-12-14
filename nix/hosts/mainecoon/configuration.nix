@@ -179,7 +179,11 @@ in
   };
 
   # Shell
-  programs.zsh.enable = true;
+  programs.zsh = {
+    enable = true;
+    # 補完ファイルの配布は維持し、初期化は Sheldon の compinit -i に任せる。
+    enableGlobalCompInit = false;
+  };
 
   # ld-linux (Python / ROCm wheel 等の動的バイナリ実行用)
   programs.nix-ld.enable = true;

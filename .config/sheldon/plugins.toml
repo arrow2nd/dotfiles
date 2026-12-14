@@ -16,7 +16,11 @@ shell = "zsh"
 github = "romkatv/zsh-defer"
 
 [plugins.compinit]
-inline = 'autoload -Uz compinit && zsh-defer compinit -i'
+# mark_dirs による末尾の / が compaudit の除外対象と fpath の照合を妨げる。
+inline = """
+autoload -Uz compinit
+zsh-defer -c '() { setopt localoptions; unsetopt mark_dirs; compinit -i }'
+"""
 
 [templates]
 defer = '{% for file in files %}zsh-defer source "{{ file }}"{% endfor %}'

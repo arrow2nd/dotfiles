@@ -22,12 +22,10 @@ require("mason-lspconfig").setup({
   -- XXX: mason-lspconfig の astro 設定は同梱の TypeScript から tsdk を解決するが、
   -- TypeScript 7 には tsserver 用の lib が無いため解決に失敗する。after/lsp/astro.lua を使うので除外する
   automatic_enable = {
-    exclude = { "astro" },
+    exclude = { "astro", "efm" },
   },
   ensure_installed = {
     "astro",
-    "efm",
-    "denols",
     "gopls",
     "ts_ls",
     "vue_ls",

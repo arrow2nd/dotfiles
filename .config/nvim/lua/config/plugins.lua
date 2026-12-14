@@ -74,14 +74,17 @@ return {
   },
   {
     "folke/sidekick.nvim",
+    keys = {
+      { "<c-.>", mode = { "n", "x", "i", "t" } },
+      { "<leader>aa", mode = { "n", "v" } },
+      { "<leader>ac", mode = { "n", "v" } },
+      { "<leader>aC", mode = { "n", "v" } },
+      { "<leader>ap", mode = { "n", "v" } },
+      { "<leader>ab", mode = { "n", "v" } },
+      { "<leader>ar", mode = { "n", "x" } },
+    },
     config = function()
       require("config.sidekick")
-    end,
-  },
-  {
-    "ggml-org/llama.vim",
-    init = function()
-      require("config.llama")
     end,
   },
   { "esmuellert/codediff.nvim", cmd = { "CodeDiff" } },

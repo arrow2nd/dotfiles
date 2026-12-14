@@ -15,30 +15,6 @@ let
   modelCache = "${config.home.homeDirectory}/.cache/llama.cpp";
 
   servers = {
-    # llama.vim のインライン補完用
-    llama-server = {
-      description = "llama.cpp server for llama.vim FIM completion";
-      args = [
-        "--hf-repo"
-        "ggml-org/Qwen2.5-Coder-3B-Q8_0-GGUF"
-        "--port"
-        "8012"
-        "-ngl"
-        "99"
-        "--batch-size"
-        "1024"
-        "--ubatch-size"
-        "1024"
-        "--ctx-size"
-        "0"
-        "--cache-reuse"
-        "256"
-        # プロンプトキャッシュのデフォルト上限 8GB は常駐させるにはデカい気がした
-        "--cache-ram"
-        "2048"
-      ];
-    };
-
     # 翻訳用
     llama-translate = {
       description = "llama.cpp server for PLaMo 3 Translate";

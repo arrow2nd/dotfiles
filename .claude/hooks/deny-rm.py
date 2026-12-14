@@ -79,9 +79,7 @@ def inspect(node):
 def contains_rm(command):
     # 引用、コメント、ヒアドキュメントと実行されるコマンド置換を区別する。
     result = subprocess.run(["shfmt", "-ln", "bash", "--to-json"],
-                            input=command, text=True, capture_output=True)
-    if result.returncode:
-        return False  # Bash 構文外の zsh コマンドなどは判定対象外
+                            input=command, text=True, capture_output=True, check=True)
     return inspect(json.loads(result.stdout))
 
 
@@ -96,12 +94,19 @@ if __name__ == "__main__":
     else:
         command = event["tool_input"]["command"]
 
-    if contains_rm(command):
+    try:
+        denied = contains_rm(command)
+    except (subprocess.CalledProcessError, OSError, json.JSONDecodeError):
+        reason = "シェル構文を解析できません。コマンドを分割するか Bash 構文に書き直してください。"
+    else:
+        if not denied:
+            if agy:
+                print('{"decision":"allow"}')
+            sys.exit(0)
         reason = "rm は使わず trash を使う（誤削除時に復元可能にするため）"
-        if agy:
-            print(json.dumps({"decision": "deny", "reason": reason}))
-        else:
-            print(reason, file=sys.stderr)
-            sys.exit(2)
-    elif agy:
-        print('{"decision":"allow"}')
+
+    if agy:
+        print(json.dumps({"decision": "deny", "reason": reason}))
+    else:
+        print(reason, file=sys.stderr)
+        sys.exit(2)

@@ -17,26 +17,21 @@ export CLAUDE_CODE_CERT_STORE=bundled,system
 # -U は配列への代入時にしか効かないので、以降は PATH ではなく path / fpath に足すこと
 typeset -U path fpath
 
-# 自作スクリプト
-path=("$HOME/.local/bin" $path)
-
-# mise
-path=("$HOME/.local/share/mise/shims" $path)
-
-# Deno
-path=("$HOME/.deno/bin" $path)
+# mainecoon の orcaServePath と共通の開発ツールは同じ順序で検索する
+path=(
+  "$HOME/.local/bin"
+  "$HOME/.local/share/mise/shims"
+  "$HOME/.deno/bin"
+  "$HOME/go/bin"
+  "$HOME/.cargo/bin"
+  $path
+)
 
 # Add deno completions to search path
 # ZDOTDIR は dotfiles リポジトリの symlink なので、生成物はリポジトリ外に置く
 ZSH_COMPLETIONS="${XDG_CONFIG_HOME:-$HOME/.config}/zsh/completions"
 fpath=("$ZSH_COMPLETIONS" $fpath)
 export FPATH
-
-# Golang
-path=("$HOME/go/bin" $path)
-
-# Rust
-path=("$HOME/.cargo/bin" $path)
 
 # home-manager の home.sessionVariables
 # zsh は home-manager で管理していないので自前で読み込む

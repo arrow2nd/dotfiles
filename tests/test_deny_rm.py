@@ -52,6 +52,19 @@ class GuardTest(unittest.TestCase):
         ):
             self.check_command(command, False)
 
+    def test_parse_error(self):
+        for command in ("echo '", "rm file &&", "bash -c 'if true; then'", "print *.txt(N)"):
+            with self.subTest(command=command):
+                result = run_hook({"tool_name": "Bash", "tool_input": {"command": command}})
+                self.assertEqual(result.returncode, 2)
+                self.assertRegex(result.stderr, "分割.*書き直し")
+                result = run_hook({"toolCall": {"name": "run_command",
+                                                "args": {"CommandLine": command}}}, "agy")
+                self.assertEqual(result.returncode, 0)
+                output = json.loads(result.stdout)
+                self.assertEqual(output["decision"], "deny")
+                self.assertRegex(output["reason"], "分割.*書き直し")
+
     def test_unrelated_tool(self):
         result = run_hook({"toolCall": {"name": "read_file",
                                         "args": {"CommandLine": "rm x"}}}, "agy")

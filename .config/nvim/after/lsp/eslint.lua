@@ -25,5 +25,14 @@ return {
       return callback(vim.fs.dirname(found_dirs[1]))
     end
   end,
+  -- nvim-lspconfig が vim.uri_from_fname から移行するまで、初期化時の URI を再利用する。
+  before_init = function(params, config)
+    if config.root_dir then
+      config.settings.workspaceFolder = {
+        uri = params.rootUri,
+        name = vim.fn.fnamemodify(config.root_dir, ":t"),
+      }
+    end
+  end,
   on_attach = lsp.on_attach_with_enable_format,
 }

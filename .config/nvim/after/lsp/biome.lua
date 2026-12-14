@@ -1,3 +1,4 @@
+local lsp = require("util.lsp")
 local augroup = vim.api.nvim_create_augroup("BiomeLspFormatting", {})
 local included_filetypes = {
   "javascript",
@@ -25,6 +26,7 @@ end
 
 return {
   on_attach = function(client, bufnr)
+    lsp.on_attach_with_enable_format(client, bufnr)
     vim.api.nvim_clear_autocmds({
       group = augroup,
       buffer = bufnr,
@@ -32,11 +34,9 @@ return {
 
     vim.api.nvim_create_autocmd("BufWritePre", {
       callback = function()
-        -- フォーマット
-        vim.lsp.buf.format({
-          async = false,
-          timeout_ms = 5000,
-        })
+        if not vim.lsp.buf_is_attached(bufnr, client.id) then
+          return
+        end
 
         code_action_sync(client, bufnr, "source.fixAll")
 
