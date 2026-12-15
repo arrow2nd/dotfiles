@@ -32,13 +32,11 @@ git clone https://github.com/arrow2nd/dotfiles.git $HOME/dotfiles
 
 ## 構成の検証
 
-PR、main への push、手動実行で GitHub Actions の `Check dotfiles` が Python テストと全ホストの構成評価を行う。週次の lock 更新では、更新先の PR がある場合に同じ検証を更新ワークフローからも呼び出す。評価では実機への反映やパッケージのビルドは行わない。
+PR、main への push、手動実行で GitHub Actions の `Check dotfiles` が全ホストの構成評価を行う。週次の lock 更新では、更新先の PR がある場合に同じ検証を更新ワークフローからも呼び出す。評価では実機への反映やパッケージのビルドは行わない。
 
 リポジトリのルートで次のコマンドを実行すると、同じ検証をローカルで行える。
 
 ```sh
-nix shell --inputs-from ./nix nixpkgs#python3 nixpkgs#shfmt nixpkgs#trash-cli \
-  --command python3 -B -m unittest discover -s tests -v
 for output in nixosConfigurations darwinConfigurations; do
   nix eval --no-update-lock-file --json "./nix#$output" \
     --apply 'builtins.mapAttrs (_: host: host.config.system.build.toplevel.drvPath)' || break

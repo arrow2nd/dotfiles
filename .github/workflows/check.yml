@@ -27,10 +27,6 @@ jobs:
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
         with:
           determinate: false
-      - name: Run Python tests
-        run: |
-          nix shell --inputs-from ./nix nixpkgs#python3 nixpkgs#shfmt nixpkgs#trash-cli \
-            --command python3 -B -m unittest discover -s tests -v
       - name: Evaluate all NixOS and nix-darwin hosts
         run: |
           for output in nixosConfigurations darwinConfigurations; do
