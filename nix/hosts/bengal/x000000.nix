@@ -17,8 +17,5 @@
     httpie
     luarocks
     mkcert
-    pdftk
-    potrace
-    scrcpy
   ];
 }

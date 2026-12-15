@@ -31,11 +31,9 @@
     casks = [
       "1password"
       "1password-cli"
-      "figma"
       "firefox"
       "google-chrome"
       "shottr"
-      "slack"
       "visual-studio-code"
     ];
   };

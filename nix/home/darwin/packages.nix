@@ -12,7 +12,6 @@
     imagemagick
     jqp
     SDL2_image
-    vim
     wget
   ];
 }

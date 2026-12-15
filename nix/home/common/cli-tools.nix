@@ -14,7 +14,6 @@
     btop
     yazi
     fastfetch
-    spotify-player
 
     deno
     go

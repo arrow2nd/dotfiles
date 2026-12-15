@@ -7,7 +7,6 @@
     ../../modules/linux/fonts.nix
     ../../modules/linux/fcitx5.nix
     ../../modules/linux/docker.nix
-    ../../modules/linux/clamav.nix
   ];
 
   # Use the systemd-boot EFI boot loader.
@@ -189,9 +188,6 @@
     usbutils
     pciutils
     cifs-utils # SMB クライアント
-
-    # polkit の action ファイルを system 側に置く必要がある
-    gparted
   ];
 
   # nautilus

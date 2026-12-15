@@ -12,7 +12,9 @@
 
     casks = [
       "aws-vpn-client"
+      "figma"
       "obs"
+      "slack"
       "tunnelblick"
     ];
   };
