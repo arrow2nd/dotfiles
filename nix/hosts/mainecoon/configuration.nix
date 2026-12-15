@@ -97,6 +97,9 @@ in
     ../../modules/linux/docker.nix
   ];
 
+  # rootless Docker は必要時に systemctl --user start docker で起動する。
+  systemd.user.services.docker.wantedBy = lib.mkForce [ ];
+
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
