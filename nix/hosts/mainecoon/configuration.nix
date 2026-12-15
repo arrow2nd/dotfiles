@@ -1,5 +1,6 @@
 { lib, pkgs, ... }:
 let
+  inherit (import ./inference.nix) useStrata;
   llamaCppRocm = import ./llama-cpp-rocm.nix pkgs;
 
   llamaModelsPreset = pkgs.writeText "llama-models-preset.ini" ''
@@ -172,7 +173,7 @@ in
     "d /home/arrow2nd/models 0755 arrow2nd users -"
   ];
 
-  systemd.services.llama-server = {
+  systemd.services.llama-server = lib.mkIf (!useStrata) {
     description = "llama.cpp router server (ROCm)";
     after = [ "network-online.target" "tailscaled.service" ];
     wants = [ "network-online.target" ];
@@ -196,6 +197,49 @@ in
         "--cache-type-k" "q8_0"
         "--cache-type-v" "q8_0"
       ];
+      Restart = "on-failure";
+      RestartSec = 5;
+    };
+  };
+
+  # ホスト側の 8080 番だけを公開し、推論プロセスはループバック専用の名前空間に置く。
+  systemd.sockets.strata-proxy = lib.mkIf useStrata {
+    wantedBy = [ "sockets.target" ];
+    listenStreams = [ "0.0.0.0:8080" ];
+  };
+
+  systemd.services.strata-proxy = lib.mkIf useStrata {
+    bindsTo = [ "strata.service" ];
+    after = [ "strata.service" ];
+    unitConfig.JoinsNamespaceOf = "strata.service";
+    serviceConfig = {
+      PrivateNetwork = true;
+      DynamicUser = true;
+      ProtectHome = true;
+      ExecStart = "${pkgs.systemd}/lib/systemd/systemd-socket-proxyd 127.0.0.1:8081";
+    };
+  };
+
+  systemd.services.strata = lib.mkIf useStrata {
+    description = "Strata Qwen4 Compact (ROCm)";
+    wantedBy = [ "multi-user.target" ];
+    environment.HOME = "/tmp";
+    serviceConfig = {
+      ExecStart = import ./strata.nix { inherit pkgs; };
+      ExecStartPost = "${pkgs.curl}/bin/curl -fsS --retry 60 --retry-connrefused --retry-delay 1 -o /dev/null http://127.0.0.1:8081/v1/models";
+      DynamicUser = true;
+      SupplementaryGroups = [ "render" ];
+      DevicePolicy = "closed";
+      DeviceAllow = [ "/dev/kfd rw" "/dev/dri/renderD128 rw" ];
+      PrivateNetwork = true;
+      PrivateTmp = true;
+      ProtectHome = true;
+      ProtectSystem = "strict";
+      ProtectKernelTunables = true;
+      ProtectKernelModules = true;
+      ProtectControlGroups = true;
+      RestrictNamespaces = true;
+      NoNewPrivileges = true;
       Restart = "on-failure";
       RestartSec = 5;
     };

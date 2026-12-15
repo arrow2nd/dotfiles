@@ -49,7 +49,7 @@ in
   # nftables の再読み込みでテーブルが再作成されるため、許可先も再取得する。
   systemd.services.nftables.unitConfig.PropagatesReloadTo = "devon-access.service";
   systemd.services.devon-access = {
-    description = "Allow devon to access Orca and llama.cpp over Tailscale";
+    description = "Allow devon to access Orca and local inference over Tailscale";
     wantedBy = [ "multi-user.target" "tailscaled.service" ];
     after = [ "nftables.service" "tailscaled.service" ];
     partOf = [ "nftables.service" "tailscaled.service" ];
