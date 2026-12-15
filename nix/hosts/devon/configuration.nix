@@ -3,10 +3,9 @@
 {
   imports = [
     ./hardware-configuration.nix
-    ../../modules/nix-settings.nix
+    ../../modules/linux
     ../../modules/linux/fonts.nix
     ../../modules/linux/fcitx5.nix
-    ../../modules/linux/docker.nix
   ];
 
   # Use the systemd-boot EFI boot loader.
@@ -25,9 +24,6 @@
     enable = true;
     powerOnBoot = true;
   };
-
-  # zram Swap
-  zramSwap.enable = true;
 
   # Configure network connections interactively with nmcli or nmtui.
   networking.hostName = "devon";
@@ -55,16 +51,6 @@
     "TS_DEBUG_FIREWALL_MODE=nftables"
   ];
 
-  # Set your time zone.
-  time.timeZone = "Asia/Tokyo";
-
-  i18n.defaultLocale = "ja_JP.UTF-8";
-  i18n.extraLocaleSettings = {
-    LC_MESSAGES = "en_US.UTF-8";
-  };
-
-  console.keyMap = "us";
-
   # User
   users.users.arrow2nd = {
     isNormalUser = true;
@@ -85,9 +71,6 @@
 
   # Shell
   programs.zsh.enable = true;
-
-  # ld-linux
-  programs.nix-ld.enable = true;
 
   # 1Password
   programs._1password.enable = true;
@@ -177,16 +160,7 @@
   };
 
   # Packages
-  environment.systemPackages = with pkgs; [
-    gcc
-    git
-    vim
-    curl
-    wget
-    less
-    unzip
-    usbutils
-    pciutils
+  environment.systemPackages = with pkgs; import ../../modules/linux/base-packages.nix pkgs ++ [
     cifs-utils # SMB クライアント
   ];
 
@@ -205,14 +179,6 @@
       "${automount_opts},credentials=${smb-creds-path},uid=1000,gid=100,vers=2.0"
     ];
   };
-
-  nix.gc = {
-    automatic = true;
-    dates = "weekly";
-    options = "--delete-older-than 30d";
-  };
-
-  nix.optimise.automatic = true;
 
   # System Version
   system.stateVersion = "26.05";

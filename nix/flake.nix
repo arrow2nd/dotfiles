@@ -61,8 +61,7 @@
           useUserPackages = true;
           extraSpecialArgs = { inherit inputs; };
           users = nixpkgs.lib.mapAttrs (_: import) homeFilesByUser;
-          # 既存のファイルや symlink と衝突した場合は退避する
-          backupFileExtension = "hm-backup";
+          sharedModules = [ ./home/common/backup.nix ];
         };
       };
 

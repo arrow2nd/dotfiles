@@ -1,4 +1,8 @@
 { ... }:
+let
+  # 初回構築用に flake.nix で宣言するキャッシュを構築後も利用する。
+  inherit (import ../flake.nix) nixConfig;
+in
 {
   nix.settings = {
     experimental-features = [ "nix-command" "flakes" ];
@@ -6,13 +10,11 @@
     substituters = [
       "https://nix-community.cachix.org"
       "https://niri.cachix.org"
-      "https://cache.numtide.com"
-    ];
+    ] ++ nixConfig.extra-substituters;
     trusted-public-keys = [
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
       "niri.cachix.org-1:Wv0OmO7PsuocRKzfDoJ3mulSl7Z6oezYhGhR+3W2964="
-      "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
-    ];
+    ] ++ nixConfig.extra-trusted-public-keys;
   };
 
   nixpkgs.config.allowUnfree = true;

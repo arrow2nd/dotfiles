@@ -29,3 +29,23 @@ git clone https://github.com/arrow2nd/dotfiles.git $HOME/dotfiles
 ## 追記
 
 - `mise` 管理のランタイム（`.config/mise/config.toml`）は自動で入らないので、初回セットアップ後に `mise install` を実行すること
+
+## 構成の検証
+
+PR、main への push、手動実行で GitHub Actions の `Check dotfiles` が Python テストと全ホストの構成評価を行う。週次の lock 更新では、更新先の PR がある場合に同じ検証を更新ワークフローからも呼び出す。評価では実機への反映やパッケージのビルドは行わない。
+
+リポジトリのルートで次のコマンドを実行すると、同じ検証をローカルで行える。
+
+```sh
+nix shell --inputs-from ./nix nixpkgs#python3 nixpkgs#shfmt nixpkgs#trash-cli \
+  --command python3 -B -m unittest discover -s tests -v
+for output in nixosConfigurations darwinConfigurations; do
+  nix eval --no-update-lock-file --json "./nix#$output" \
+    --apply 'builtins.mapAttrs (_: host: host.config.system.build.toplevel.drvPath)' || break
+done
+```
+
+## Home Manager の退避ファイル
+
+リンク作成時に退避する既存ファイルには、同じディレクトリで `.hm-backup.<UTC日時>.<プロセス番号>` を付ける。
+従来の `.hm-backup` も含めて自動削除しない。復元時は内容を確認し、管理対象のリンク先に直接書き込まないこと。

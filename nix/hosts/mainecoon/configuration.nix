@@ -1,19 +1,6 @@
 { lib, pkgs, ... }:
 let
-  llamaCppRocm = (pkgs.callPackage ../../pkgs/llama-cpp.nix {
-    package = pkgs.llama-cpp.override {
-      rocmSupport = true;
-      rocmGpuTargets = [ "gfx1101" ];
-    };
-  }).overrideAttrs (old: {
-    cmakeFlags = old.cmakeFlags ++ [
-      "-DGGML_AVX=ON"
-      "-DGGML_AVX2=ON"
-      "-DGGML_FMA=ON"
-      "-DGGML_F16C=ON"
-      "-DGGML_BMI2=ON"
-    ];
-  });
+  llamaCppRocm = import ./llama-cpp-rocm.nix pkgs;
 
   llamaModelsPreset = pkgs.writeText "llama-models-preset.ini" ''
     version = 1
@@ -93,8 +80,7 @@ in
   imports = [
     ./devon-access.nix
     ./hardware-configuration.nix
-    ../../modules/nix-settings.nix
-    ../../modules/linux/docker.nix
+    ../../modules/linux
   ];
 
   # rootless Docker は必要時に systemctl --user start docker で起動する。
@@ -125,9 +111,6 @@ in
     opencl.enable = true;
   };
 
-  # zram Swap
-  zramSwap.enable = true;
-
   # 自動スリープ・休止を無効化
   systemd.targets = {
     sleep.enable = false;
@@ -155,16 +138,7 @@ in
     "TS_DEBUG_FIREWALL_MODE=nftables"
   ];
 
-  # Time & Locale
-  time.timeZone = "Asia/Tokyo";
   time.hardwareClockInLocalTime = true;
-
-  i18n.defaultLocale = "ja_JP.UTF-8";
-  i18n.extraLocaleSettings = {
-    LC_MESSAGES = "en_US.UTF-8";
-  };
-
-  console.keyMap = "us";
 
   # User
   users.users.arrow2nd = {
@@ -188,9 +162,6 @@ in
     # 補完ファイルの配布は維持し、初期化は Sheldon の compinit -i に任せる。
     enableGlobalCompInit = false;
   };
-
-  # ld-linux (Python / ROCm wheel 等の動的バイナリ実行用)
-  programs.nix-ld.enable = true;
 
   # Secret Service (ヘッドレス環境での Orca サインイン保存用)
   services.gnome.gnome-keyring.enable = true;
@@ -231,16 +202,7 @@ in
   };
 
   # Packages
-  environment.systemPackages = with pkgs; [
-    gcc
-    git
-    vim
-    curl
-    wget
-    less
-    unzip
-    usbutils
-    pciutils
+  environment.systemPackages = with pkgs; import ../../modules/linux/base-packages.nix pkgs ++ [
     ghostty.terminfo # Ghostty からの SSH 接続用
 
     # AMD GPU / ROCm 確認・監視用
@@ -249,14 +211,6 @@ in
     amdgpu_top
     btop-rocm
   ];
-
-  nix.gc = {
-    automatic = true;
-    dates = "weekly";
-    options = "--delete-older-than 30d";
-  };
-
-  nix.optimise.automatic = true;
 
   # System Version
   system.stateVersion = "26.05";
