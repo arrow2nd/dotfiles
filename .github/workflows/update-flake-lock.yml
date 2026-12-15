@@ -28,6 +28,8 @@ jobs:
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
         with:
           determinate: false
+      - name: Save the original lock file
+        run: cp nix/flake.lock "$RUNNER_TEMP/before.lock"
       - uses: DeterminateSystems/update-flake-lock@da03c0f078bc4b2c37ee4f7e072d34bf8f188bb3 # v29
         id: lock
         with:
@@ -40,6 +42,23 @@ jobs:
             ```
             {{ env.GIT_COMMIT_MESSAGE }}
             ```
+
+      - name: Append Home Manager News to the pull request
+        continue-on-error: true
+        if: steps.lock.outputs.pull-request-number != '' && steps.lock.outputs.pull-request-operation != 'closed'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.lock.outputs.pull-request-number }}
+        run: |
+          gh pr view "$PR" --json body,headRefOid > "$RUNNER_TEMP/pr.json"
+          head=$(jq -r .headRefOid "$RUNNER_TEMP/pr.json")
+          jq -r .body "$RUNNER_TEMP/pr.json" > "$RUNNER_TEMP/body.md"
+          gh api "repos/$GITHUB_REPOSITORY/contents/nix/flake.lock?ref=$head" \
+            -H 'Accept: application/vnd.github.raw+json' > "$RUNNER_TEMP/after.lock"
+          env -u GH_TOKEN python3 .github/scripts/flake_news.py \
+            "$RUNNER_TEMP/before.lock" "$RUNNER_TEMP/after.lock" "$RUNNER_TEMP/body.md"
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/pulls/$PR" \
+            -F "body=@$RUNNER_TEMP/body.md" --silent
 
   # GITHUB_TOKEN で作成・更新した PR の承認待ちに依存せず、更新後の内容を検証する。
   check:
