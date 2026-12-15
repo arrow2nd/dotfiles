@@ -79,7 +79,7 @@ let
 in
 {
   imports = [
-    ./devon-access.nix
+    ./orca-access.nix
     ./hardware-configuration.nix
     ../../modules/linux
   ];
@@ -188,7 +188,7 @@ in
       SupplementaryGroups = [ "video" "render" ];
       ExecStart = lib.escapeShellArgs [
         "${llamaCppRocm}/bin/llama-server"
-        "--host" "0.0.0.0"
+        "--host" "127.0.0.1"
         "--port" "8080"
         "--models-dir" "/home/arrow2nd/models"
         "--models-preset" "${llamaModelsPreset}"
@@ -205,10 +205,10 @@ in
     };
   };
 
-  # ホスト側の 8080 番だけを公開し、推論プロセスはループバック専用の名前空間に置く。
+  # ホストのループバックからのみ転送し、推論プロセスのネットワーク名前空間を分離する。
   systemd.sockets.strata-proxy = lib.mkIf useStrata {
     wantedBy = [ "sockets.target" ];
-    listenStreams = [ "0.0.0.0:8080" ];
+    listenStreams = [ "127.0.0.1:8080" ];
   };
 
   systemd.services.strata-proxy = lib.mkIf useStrata {

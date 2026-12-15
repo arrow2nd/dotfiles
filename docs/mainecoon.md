@@ -12,7 +12,6 @@ sudo nixos-rebuild switch --flake ~/dotfiles/nix#mainecoon
 
 ```sh
 sudo tailscale up
-sudo systemctl restart devon-access
 ```
 
 `mise` 管理のランタイム導入と GitHub 認証を行う
@@ -60,43 +59,34 @@ gdbus call --session --dest org.freedesktop.secrets \
 
 ### Orca と推論 API の接続制限
 
-TCP 6768 と 8080 は本体と Tailscale 経由の devon に限定する。Orca Mobile など他の端末からの既存接続も通信できなくなる。適用前に別途 SSH 接続を確保する。devon の Pi は引き続き `http://mainecoon:8080/v1` を使用する。
+Orca の TCP 6768 は本体と Tailscale 経由の端末から接続できる。Tailscale ACL で `tag:client` からの接続を許可し、Orca のペアリング認証でクライアントを認証する。LAN からの接続と応答は `orca_access` テーブルで遮断する。
 
-適用前に devon 本体で次の値を求め、`nix/hosts/mainecoon/devon-peer.py` の `DEVON_ID_HASH` と照合する。端末の再登録で ID が変わった場合は、この値を更新して再ビルドする。
-
-```sh
-tailscale status --json | jq -jer '.Self.ID' | sha256sum
-```
-
-`devon-access` は起動時、tailscaled の再起動時、nftables の再読み込み時にネットワークマップから許可先を取得する。照合できない場合は外部接続を許可しない。常時監視は行わないため、ログイン後やアドレス変更時、取得失敗からの復旧時は `sudo systemctl restart devon-access` で再取得する。アドレスを別端末に再割り当てする前に許可先をクリアするには `sudo systemctl stop devon-access` を実行する。
+推論 API は本体の `127.0.0.1:8080` のみで待ち受け、devon を含む他の端末には公開しない。Pi は mainecoon 上で実行し、`http://127.0.0.1:8080/v1` を使用する。
 
 ```sh
-sudo nft list table inet devon_access
-journalctl -u devon-access -b
+sudo nft list table inet orca_access
+ss -lnt 'sport = :8080'
+curl -fsS http://127.0.0.1:8080/v1/models
 ```
-
-`devon4` と `devon6` の内容を devon の `tailscale ip` と照合する。アドレスは公開しない。IPv6 の許可はサービス自体の IPv4 待受を変更しない。
 
 ### Strata と llama.cpp の切り替え
 
-`nix/hosts/mainecoon/inference.nix` の `useStrata` が mainecoon のサーバーと devon の Pi のモデル一覧を切り替える。両機で同一の設定を使う。
+`nix/hosts/mainecoon/inference.nix` の `useStrata` が mainecoon のサーバーと Pi のモデル一覧を切り替える。
 
 - `true` では Strata v0.2.31 の Python サーバーと HIP 版 strata-q4-lite 0.1.79 で Qwen4 Compact を使用する。モデル本体と PLE の合計は約 23 GB で、初回ビルド時に Nix store へ取得する。入力はテキストのみ、コンテキストは 32,768 トークン。初回リクエスト時にモデルをロードし、無操作が 600 秒続くと解放する。
 - `false` では llama.cpp と従来のモデル一覧を使用する。切り替え時に既存の GGUF や LoRA は削除しない。
 
-Strata は専用のネットワーク名前空間で 127.0.0.1:8081 を待ち受ける。ホストの TCP 8080 は systemd のソケットプロキシで転送する。認証は従来と同様に上記の接続制限に依存する。ホームへのアクセスは遮断し、推論時の外部通信、画像入力、MCP は使用しない。
+Strata は専用のネットワーク名前空間で `127.0.0.1:8081` を待ち受ける。ホストの `127.0.0.1:8080` から systemd のソケットプロキシで転送する。ホームへのアクセスは遮断し、推論時の外部通信、画像入力、MCP は使用しない。llama.cpp 使用時もホストの `127.0.0.1:8080` のみで待ち受ける。
 
-上記の devon の ID と SSH 接続を確認し、まず mainecoon で構成を反映する。推論中のリクエストは切り替え時に中断される。
+mainecoon で構成を反映する。推論中のリクエストは切り替え時に中断される。
 
 ```sh
 sudo nixos-rebuild switch --flake ~/dotfiles/nix#mainecoon
-sudo nft list table inet devon_access
 curl -fsS http://127.0.0.1:8080/v1/models
+pi --provider mainecoon --model qwen4-35b-a3b-compact
 ```
 
-devon で `curl -fsS http://mainecoon:8080/v1/models` の結果を確認してから、`sudo nixos-rebuild switch --flake ~/dotfiles/nix#devon` で Pi の設定を反映する。Strata 使用時は Pi で `mainecoon/qwen4-35b-a3b-compact` を選択する。
-
-llama.cpp に戻す場合は両機で `useStrata = false;` に変更し、同じ順に再度反映する。旧世代へのロールバックでは接続制限も旧設定に戻るため、対象世代を確認する。
+Strata 使用時は Pi で `mainecoon/qwen4-35b-a3b-compact` を選択する。llama.cpp に戻す場合は `useStrata = false;` に変更し、mainecoon の構成を再度反映する。devon の Pi にあったリモートモデル定義の削除は、devon 側の構成反映時に適用される。旧世代へのロールバックでは接続制限も旧設定に戻るため、対象世代を確認する。
 
 ### Orca リモートサーバーのペアリング
 

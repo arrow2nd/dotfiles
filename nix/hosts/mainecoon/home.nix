@@ -20,6 +20,7 @@ let
 in
 {
   imports = [
+    ./pi.nix
     ../../home/common/lib.nix
     ../../home/common/git.nix
     ../../home/common/gh.nix
@@ -61,7 +62,7 @@ in
     };
   };
 
-  # リモートからの接続は nftables で devon に限定する
+  # リモートからの接続は Tailscale ACL と Orca のペアリング認証で制限する。
   systemd.user.services.orca-serve = {
     Unit = {
       Description = "Orca server (orca-ide serve --supervise)";
