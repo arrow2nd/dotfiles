@@ -101,6 +101,9 @@ in
     "consoleblank=60"
     "video=DP-3:d"
     "video=HDMI-A-1:d"
+    # 推論プロセスが常駐しない構成では GPU がランタイムサスペンドに入り、
+    # 復帰時に SMU が応答せず GPU と再起動処理が停止するため無効化する。
+    "amdgpu.runpm=0"
   ];
 
   # Hardware (AMD Ryzen 7 5700X + Radeon RX 7800 XT / RDNA3 gfx1101)
