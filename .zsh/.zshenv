@@ -56,6 +56,11 @@ if [[ $(uname) == "Darwin" ]]; then
   compinit -i
 fi
 
+# safe-chain を導入したホストでは、パッケージマネージャーを shim 経由で呼び出してマルウェアを検査する
+# mise の shims や nix のプロファイルより前に置く必要があるため、PATH の並べ替えが終わった後に足す
+SAFE_CHAIN_SHIMS="$HOME/.local/share/safe-chain/shims"
+[ -d "$SAFE_CHAIN_SHIMS" ] && path=("$SAFE_CHAIN_SHIMS" $path)
+
 # ローカル設定
 # ZDOTDIR は dotfiles リポジトリの symlink なので、トークン等はリポジトリ外に置く
 ZSH_LOCAL_ENV="${XDG_CONFIG_HOME:-$HOME/.config}/zsh/.zshenv_local"
