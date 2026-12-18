@@ -8,10 +8,8 @@
     docker-credential-helpers
     ffmpeg
     gnugrep
-    gnupg
     imagemagick
     jqp
-    SDL2_image
     wget
   ];
 }

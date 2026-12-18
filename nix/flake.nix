@@ -105,7 +105,7 @@
       };
 
       darwinConfigurations = {
-        "nyan-chot" = mkDarwin { host = "nyan-chot"; primaryUser = "tanida"; };
+        "work" = mkDarwin { host = "work"; primaryUser = "tanidaryoichi"; };
         "scottish" = mkDarwin { host = "scottish"; primaryUser = "arrow2nd"; };
 
         "bengal" = mkDarwin {

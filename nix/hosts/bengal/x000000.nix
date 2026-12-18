@@ -14,8 +14,10 @@
     colima
     docker-client
     glab
+    gnupg
     httpie
     luarocks
     mkcert
+    SDL2_image
   ];
 }

@@ -61,16 +61,24 @@ in
     description = "GUI や音声入力に依存するエージェント関連ツールを含めるか";
   };
 
+  options.llmAgents.enableNonClaude = lib.mkOption {
+    type = lib.types.bool;
+    default = true;
+    description = "Claude 以外のエージェント CLI（Codex、Antigravity）を入れるか";
+  };
+
   config = {
     home.packages =
       [
         llm.claude-code
-        codex
         llm.agent-browser
-        llm.antigravity-cli
         llm.orca
       ]
-      ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
+      ++ lib.optionals config.llmAgents.enableNonClaude [
+        codex
+        llm.antigravity-cli
+      ]
+      ++ lib.optionals (pkgs.stdenv.hostPlatform.isLinux && config.llmAgents.enableNonClaude) [
         pkgs.bubblewrap # Codex のサンドボックス用
       ]
       ++ lib.optionals config.llmAgents.enableGui [
@@ -78,16 +86,21 @@ in
       ];
 
     # 静的設定は直接 symlink
-    home.file = {
-      ".claude/CLAUDE.md" = linkRepo "CLAUDE.md";
-      ".claude/statusline-command" = linkRepo "statusline-command";
-      ".codex/AGENTS.md" = linkRepo "CLAUDE.md";
-    };
+    home.file =
+      {
+        ".claude/CLAUDE.md" = linkRepo "CLAUDE.md";
+        ".claude/statusline-command" = linkRepo "statusline-command";
+      }
+      // lib.optionalAttrs config.llmAgents.enableNonClaude {
+        ".codex/AGENTS.md" = linkRepo "CLAUDE.md";
+      };
 
     home.activation = {
       claudeSettings = lib.hm.dag.entryAfter [ "claudeStaticDirs" ] syncSettings;
       claudeStaticDirs = lib.hm.dag.entryAfter [ "writeBoundary" ] syncStaticDirs;
-      codexSkills = lib.hm.dag.entryAfter [ "writeBoundary" ] syncCodexSkills;
+      codexSkills = lib.mkIf config.llmAgents.enableNonClaude (
+        lib.hm.dag.entryAfter [ "writeBoundary" ] syncCodexSkills
+      );
     };
   };
 }

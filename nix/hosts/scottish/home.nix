@@ -23,8 +23,10 @@
 
     # Docker Desktop は入れていないので CLI は nix 側から
     docker-client
+    gnupg
     httpie
     luarocks
     mkcert
+    SDL2_image
   ];
 }

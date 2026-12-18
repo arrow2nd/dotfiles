@@ -1,35 +1,38 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
+let
+  skkDictionaries = import ../../pkgs/skk-dictionaries.nix { inherit pkgs; };
+
+  macskkDictionaries = pkgs.linkFarm "macskk-dictionaries" {
+    "SKK-JISYO.L" = "${pkgs.skkDictionaries.l}/share/skk/SKK-JISYO.L";
+    "SKK-JISYO.imas.utf8" = skkDictionaries.imas;
+    "SKK-JISYO.emoji.utf8" = skkDictionaries.emoji;
+  };
+in
 {
   imports = [
     ../../home/common
     ../../home/darwin
   ];
 
-  xdg.configFile."1Password/ssh/agent.toml".text = ''
-    [[ssh-keys]]
-    vault = "chot inc."
+  programs.ssh.enable = lib.mkForce false;
+
+  llmAgents.enableNonClaude = false;
+
+  rinze.enable = false;
+
+  home.activation.macskkDictionaries = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    macskkContainer="$HOME/Library/Containers/net.mtgto.inputmethod.macSKK"
+    if [ -d "$macskkContainer" ]; then
+      macskkDictDir="$macskkContainer/Data/Documents/Dictionaries"
+      run mkdir -p "$macskkDictDir"
+      for src in ${macskkDictionaries}/*; do
+        dst="$macskkDictDir/$(basename "$src")"
+        if ! cmp -s "$src" "$dst"; then
+          run install -m 644 "$src" "$dst" || warnEcho "macSKK の辞書を配置できなかった: $dst"
+        fi
+      done
+    else
+      warnEcho "macSKK のコンテナが無いので辞書の配置を飛ばした。macSKK を一度有効にしてから再度 switch する"
+    fi
   '';
-
-  # docker CLI 本体は Docker Desktop 同梱のものを使うので nix では入れない
-  home.packages = with pkgs; [
-    awscli2
-    awsume
-    ghostscript
-    gifsicle
-    jdk
-    libfaketime
-    pinact
-    python311
-    qemu
-    supabase-cli
-    tree
-    uv
-  ];
-
-  programs.git.settings = {
-    user.signingKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFe940/Cer2W/RU6jigap5y8RNxbAeIouUR3gNr6dF0R";
-
-    # XXX: 大きめのリポジトリで push が失敗するのを回避
-    http.postBuffer = 157286400;
-  };
 }
