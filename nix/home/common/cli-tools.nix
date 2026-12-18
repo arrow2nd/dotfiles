@@ -15,7 +15,6 @@
     yazi
     fastfetch
 
-    deno
     go
     cmake
     gnumake

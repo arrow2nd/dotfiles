@@ -21,13 +21,12 @@ typeset -U path fpath
 path=(
   "$HOME/.local/bin"
   "$HOME/.local/share/mise/shims"
-  "$HOME/.deno/bin"
   "$HOME/go/bin"
   "$HOME/.cargo/bin"
   $path
 )
 
-# Add deno completions to search path
+# 生成した補完関数の置き場所を検索パスに足す
 # ZDOTDIR は dotfiles リポジトリの symlink なので、生成物はリポジトリ外に置く
 ZSH_COMPLETIONS="${XDG_CONFIG_HOME:-$HOME/.config}/zsh/completions"
 fpath=("$ZSH_COMPLETIONS" $fpath)

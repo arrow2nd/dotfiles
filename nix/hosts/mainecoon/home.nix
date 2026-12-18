@@ -6,7 +6,6 @@ let
   orcaServePath = lib.concatStringsSep ":" [
     "${homeDir}/.local/bin"
     "${homeDir}/.local/share/mise/shims"
-    "${homeDir}/.deno/bin"
     "${homeDir}/go/bin"
     "${homeDir}/.cargo/bin"
     "/run/wrappers/bin"
