@@ -4,6 +4,7 @@
 
   homebrew.casks = [
     "claude"
+    "docker-desktop"
     "figma"
     "macskk"
     "slack"
