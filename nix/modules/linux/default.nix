@@ -14,6 +14,12 @@
 
   programs.nix-ld.enable = true;
 
+  # Android / ADB 端末用。一般の Android 端末は systemd の uaccess ルールに任せ、
+  # Echo Show などの Amazon 端末 (VID 1949) は MODE 0666 で明示的に許可する。
+  services.udev.extraRules = ''
+    SUBSYSTEM=="usb", ATTR{idVendor}=="1949", MODE="0666"
+  '';
+
   nix.gc = {
     automatic = true;
     dates = "weekly";
