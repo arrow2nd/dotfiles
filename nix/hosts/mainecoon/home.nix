@@ -137,6 +137,7 @@ in
 
     llamaCppRocm
     opencode
+    (pkgs.callPackage ../../pkgs/google-colab-cli.nix { })
     python3Packages.huggingface-hub
     uv
   ];

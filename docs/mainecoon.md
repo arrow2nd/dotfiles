@@ -57,6 +57,12 @@ gdbus call --session --dest org.freedesktop.secrets \
 > [!NOTE]
 > パスワードレスのデフォルトキーリングは `~/.local/share/keyrings/Default_keyring.keyring`（`0600`）に平文でシークレットを保存する。ディスク上の暗号化を優先する場合はパスワード付き `login.keyring` を作成し、再起動のたびに `printf '%s' "$PASS" | gnome-keyring-daemon --unlock --components=secrets` 等でアンロックしてから `systemctl --user restart orca-serve` を実行する。
 
+### Colab CLI
+
+`colab` コマンド（google-colab-cli 0.8.1）を Nix で導入している。パッケージ定義は `nix/pkgs/google-colab-cli.nix` にあり、nixpkgs の版が依存制約を満たさない `filelock` と `typer`、および nixpkgs に無い `jupyter-kernel-client` と `jupyter-mimetypes` を同ファイル内で定義している。
+
+初回の OAuth2 認証では、`colab` の出力する URL を手元の端末のブラウザで開いて認可する。取得したトークンは OS のキーリングに保存されるため、先に上記のキーリング初期化を済ませておく。ヘッドレス環境でキーリングを使わない場合は `--auth=adc` で Application Default Credentials を使う。
+
 ### Orca と推論 API の接続制限
 
 Orca の TCP 6768 は本体と Tailscale 経由の端末から接続できる。Tailscale ACL で `tag:client` からの接続を許可し、Orca のペアリング認証でクライアントを認証する。LAN からの接続と応答は `orca_access` テーブルで遮断する。
