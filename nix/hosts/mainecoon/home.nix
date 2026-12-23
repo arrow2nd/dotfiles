@@ -135,6 +135,7 @@ in
     pkg-config
 
     opencode
+    (pkgs.callPackage ../../pkgs/google-colab-cli.nix { })
     uv
   ];
 }
