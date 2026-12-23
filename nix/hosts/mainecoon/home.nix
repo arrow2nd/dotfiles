@@ -1,6 +1,5 @@
 { config, inputs, lib, pkgs, ... }:
 let
-  llamaCppRocm = import ./llama-cpp-rocm.nix pkgs;
   orca = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.orca;
   opencode = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.opencode;
   homeDir = config.home.homeDirectory;
@@ -135,9 +134,7 @@ in
     gnumake
     pkg-config
 
-    llamaCppRocm
     opencode
-    python3Packages.huggingface-hub
     uv
   ];
 }
