@@ -104,6 +104,10 @@
         };
       };
 
+      checks.x86_64-linux.mainecoon-oomd = import ./tests/mainecoon-oomd.nix {
+        pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      };
+
       darwinConfigurations = {
         "work" = mkDarwin { host = "work"; primaryUser = "tanidaryoichi"; };
         "scottish" = mkDarwin { host = "scottish"; primaryUser = "arrow2nd"; };

@@ -2,6 +2,7 @@
 {
   imports = [
     ./orca-access.nix
+    ./oomd.nix
     ./hardware-configuration.nix
     ../../modules/linux
   ];
